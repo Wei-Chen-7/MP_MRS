@@ -8,3 +8,9 @@ No solution is written down here, only hints.
 | Exercise | Stage | Claude's version in the code | Done by the student |
 |---|---|---|---|
 | `ex1_signal.py`: the function s(t) | 1 | `signal()` in mrs_model.py | not yet |
+| `ex2_fisher.py`: the Fisher matrix | 2 | `covariance()` in mrs_model.py, without the derivation | not yet |
+| `ex3_coverage.py`: the coverage function | 2 | `summary()` in coverage.py | not yet |
+| `ex4_gain.py`: the gain only multiplies R | 3 | `repaired()` in gains.py, tested by check_after.py | not yet |
+| `ex5_how_many.py`: how many experiments we need | 4 | `threshold()` in conformal.py, without the answer | not yet |
+
+`ideas.md` (in Chinese) explains every new idea of the project on one small example.

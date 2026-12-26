@@ -29,19 +29,24 @@ EMPTY = (-1.5, 0.5)  # ppm, a part without any signal, where we measure the nois
 KNOTS = 0.4  # ppm between the knots of the baseline
 SPREAD_WIDTH = 0.4  # soft limit: spread of ln(width of a signal / width of NAA)
 SPREAD_SHIFT = 1.5  # soft limit: spread of the position of a signal against NAA, in Hz
+MOST_WIDTH = 1.0  # hard limit of the same ln: no signal is more than 2.7 times wider or narrower
+MOST_SHIFT = 4.0  # hard limit in Hz (0.03 ppm). The strong creatine lines never moved more than 3
+SPREAD_LINE = 1.0  # soft limit: spread of ln(width / 1 Hz), for the NAA line and for the Gaussian part
 FILTER = {"E14": 2.5}  # 1/s, the export of E14 was multiplied by exp(-2.5 t), see fig_noise.py
 
 # Creatine has two lines, at 3.03 and 3.91 ppm. Water suppression eats a part of the second one,
 # and their distance depends on the temperature. So we treat them as two signals.
 SIGNALS = ["NAA", "GABA", "Glu", "Gln", "Cr 3.0", "Cr 3.9"]
 
-# The 21 parameters stand in one vector x
+# The 22 parameters stand in one vector x
 AMP = slice(0, 6)  # a_m = c_m g_m, may be negative, so that an interval can contain zero
-WIDTH = 6  # ln(width of the NAA line), width = 1 / (pi T2*)
+WIDTH = 6  # ln(width in Hz of the NAA line), width = 1 / (pi T2*)
 RATIO = slice(7, 12)  # ln(width / width of NAA) of the other five signals
 OWN = slice(12, 17)  # position of the other five signals against NAA
 SHIFT = slice(17, 19)  # shift of the whole spectrum, OFF and ON
 PHASE = slice(19, 21)  # phase of the whole spectrum, OFF and ON
+GAUSS = 21  # ln(width in Hz) of the Gaussian part of the line shape, the same for all signals
+N = 22
 
 
 # ---------------------------------------------------------------- data and basis
@@ -77,14 +82,14 @@ def simulated_signals():
     return t, np.array(both) / 1e4  # any common factor is fine, this one keeps the a_m near 1
 
 
-def smooth_curves(ppm):
+def smooth_curves(ppm, distance):
     """Curves that together can draw any smooth baseline (cubic splines), made orthonormal."""
-    n = round((WINDOW[1] - WINDOW[0]) / KNOTS)
+    n = round((WINDOW[1] - WINDOW[0]) / distance)
     knots = np.r_[[WINDOW[0]] * 3, np.linspace(*WINDOW, n + 1), [WINDOW[1]] * 3]
     return np.linalg.qr(BSpline.design_matrix(np.clip(ppm, *WINDOW), knots, 3).toarray())[0]
 
 
-def prepare(y, t, f0):
+def prepare(y, t, f0, knots=KNOTS, spread_shift=SPREAD_SHIFT):
     """Everything the fit needs from one sample, as a dictionary."""
     n = len(t)
     spectrum = np.fft.fft(y, axis=1) / np.sqrt(n)  # with 1/sqrt(n) the noise is as big as in y
@@ -100,19 +105,27 @@ def prepare(y, t, f0):
     scale = np.abs(spectrum[0, window]).max()
     t_basis, signals = simulated_signals()
     return {"Y": spectrum[:, window] / scale, "ppm": ppm[window], "window": window, "t": t,
-            "basis": CubicSpline(t_basis, signals, axis=2)(t), "smooth": smooth_curves(ppm[window]),
-            "noise": noise / scale, "f0": f0}
+            "basis": CubicSpline(t_basis, signals, axis=2)(t), "smooth": smooth_curves(ppm[window], knots),
+            "noise": noise / scale, "f0": f0,
+            "soft": 1 / np.r_[SPREAD_LINE, np.full(5, SPREAD_WIDTH), np.full(5, spread_shift), SPREAD_LINE]}
 
 
 # ---------------------------------------------------------------- the model
 
+def bend(x, most):
+    """Almost x itself as long as x is small, but it never goes beyond the hard limit."""
+    return most * jnp.tanh(x / most)
+
+
 def signal(x, basis, t):
     """s(t) without baseline and noise, for OFF and ON."""
-    width = jnp.exp(x[WIDTH] + jnp.concatenate([jnp.zeros(1), x[RATIO]]))
-    own = jnp.concatenate([jnp.zeros(1), x[OWN]])
+    width = jnp.exp(x[WIDTH] + jnp.concatenate([jnp.zeros(1), bend(x[RATIO], MOST_WIDTH)]))
+    own = jnp.concatenate([jnp.zeros(1), bend(x[OWN], MOST_SHIFT)])
     # The simulated lines are already 1 Hz wide, so only the rest is added
     line = jnp.exp((-jnp.pi * (width - 1) + 2j * jnp.pi * own)[:, None] * t)
-    s = jnp.sum(x[AMP][:, None] * basis * line, axis=1)
+    # The magnetic field is not the same everywhere in the bottle. This gives the lines a Gaussian part
+    gauss = jnp.exp(-((jnp.pi * jnp.exp(x[GAUSS]) * t) ** 2) / (4 * jnp.log(2)))
+    s = jnp.sum(x[AMP][:, None] * basis * line, axis=1) * gauss
     return s * jnp.exp(1j * (2 * jnp.pi * x[SHIFT][:, None] * t + x[PHASE][:, None]))
 
 
@@ -132,8 +145,8 @@ def misfit(x, d):
 def residuals(x, d):
     """What least squares makes small: the misfit in units of the noise, and the soft limits."""
     diff = misfit(x, d) / d["noise"]
-    return jnp.concatenate([diff.real.ravel(), diff.imag.ravel(),
-                            x[RATIO] / SPREAD_WIDTH, x[OWN] / SPREAD_SHIFT])
+    limits = jnp.concatenate([x[WIDTH : OWN.stop], x[GAUSS:]]) * d["soft"]
+    return jnp.concatenate([diff.real.ravel(), diff.imag.ravel(), limits])
 
 
 jacobian = jax.jit(jax.jacfwd(residuals))  # the derivative of every residual by every parameter
@@ -141,13 +154,15 @@ jacobian = jax.jit(jax.jacfwd(residuals))  # the derivative of every residual by
 
 # ---------------------------------------------------------------- fit and error bars
 
-def first_guess(d, width, offset):
-    """Shift from the tallest point (NAA), then size and phase by linear least squares on OFF."""
-    x = np.zeros(21)
+def first_guess(d, width, place):
+    """Shift from the tallest point (NAA), then size and phase by linear least squares on OFF.
+    width: of all lines, in Hz. place: how far GABA sits beside its simulated place, in Hz."""
+    x = np.zeros(N)
     x[WIDTH] = np.log(width)
+    x[OWN][0] = place
     near_naa = (d["ppm"] > 1.85) & (d["ppm"] < 2.2)
     peak = d["ppm"][near_naa][np.argmax(np.abs(d["Y"][0, near_naa]))]
-    x[SHIFT] = (peak - 2.009) * d["f0"] + offset
+    x[SHIFT] = (peak - 2.009) * d["f0"]
     lines = np.array([model(jnp.array(x).at[m].set(1.0), d)[0] for m in range(6)])
     size = np.linalg.lstsq(lines.T, d["Y"][0], rcond=None)[0]
     x[PHASE] = np.angle(size[0])
@@ -155,21 +170,30 @@ def first_guess(d, width, offset):
     return x
 
 
+def descend(x, d, stop=1e-8):
+    """Walk downhill from x to the nearest valley of the sum of squares."""
+    return least_squares(lambda x: np.asarray(residuals(x, d)), x, x_scale="jac",
+                         jac=lambda x: np.asarray(jacobian(x, d)), xtol=stop, ftol=stop, gtol=stop)
+
+
 def fit(d):
-    """Least squares. A single start sometimes ends in a wrong valley, so we try nine first
-    guesses, follow the three best ones to the end and keep the lowest. Returns x."""
-    guesses = [first_guess(d, width, offset) for width in (1.5, 3, 6) for offset in (-1, 0, 1)]
-    guesses.sort(key=lambda x: np.sum(residuals(x, d) ** 2))
-    ends = [least_squares(lambda x: np.asarray(residuals(x, d)), guess,
-                          jac=lambda x: np.asarray(jacobian(x, d)), x_scale="jac",
-                          xtol=1e-9, ftol=1e-9, gtol=1e-9, max_nfev=300) for guess in guesses[:3]]
-    return min(ends, key=lambda end: end.cost).x
+    """Least squares. Returns the 22 parameters.
+
+    The simulated signals never fit a real spectrum perfectly, so the misfit is bigger than the
+    noise of the empty part. A first fit measures how big it is. From then on the misfit counts in
+    units of its own size. Otherwise the soft limits would look too weak beside it.
+    There are several valleys, most of all when there is so little GABA that its place is hard to
+    see. So we start from nine first guesses and keep the lowest end."""
+    x = descend(first_guess(d, 3, 0), d, stop=1e-4).x
+    d = {**d, "noise": d["noise"] * noise_from_misfit(x, d)}
+    ends = [descend(first_guess(d, width, place), d, stop=1e-5) for width in (1.5, 3, 6) for place in (-3, 0, 3)]
+    return descend(min(ends, key=lambda end: end.cost).x, d).x
 
 
 def noise_from_misfit(x, d):
     """Second estimate of the noise, in units of the first one: is the misfit bigger than noise?"""
     diff = np.asarray(misfit(x, d))
-    free = 2 * diff.size - 4 * d["smooth"].shape[1] - 21  # numbers minus fitted parameters
+    free = 2 * diff.size - 4 * d["smooth"].shape[1] - N  # numbers minus fitted parameters
     return np.sqrt(np.sum(np.abs(diff) ** 2) / free) / d["noise"]
 
 
@@ -182,6 +206,6 @@ def covariance(x, d, factor=1.0):
 
 def ratio(x, cov):
     """R = a_GABA / a_NAA and its standard error."""
-    slope = np.zeros(21)
+    slope = np.zeros(N)
     slope[0], slope[1] = -x[1] / x[0] ** 2, 1 / x[0]  # derivatives of R by a_NAA and a_GABA
     return x[1] / x[0], np.sqrt(slope @ cov @ slope)

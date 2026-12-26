@@ -1,21 +1,19 @@
 # Status
 
-Updated: 2026-12-26 (session 1, end of stage 1)
+Updated: 2026-12-26 (session 1, stage 2, before the real result)
 
 ## Where we are
-- Stage 0 is done and merged: environment and literature.
-- Stage 1 is done: data, reader, model, first fit of a real spectrum.
-  Checks: reader on 22 of 22 series; simulated spectrum comes back; figures/e3_fit.png.
-- Claude wrote the function for s(t). The student does it as exercises/ex1_signal.py.
+- Stages 0 and 1 are done and merged.
+- Stage 2, first half: the fit is repaired and frozen, checks (a) and (b) passed, PREREG.md is written.
+  The code of all methods (A to G) is in main together with the plan, so it was fixed before the results.
+- Claude wrote the [ME] parts that the code needs. They wait for the student in exercises/.
 
 ## Next step
-- Stage 2: least squares and error bars for all spectra. Checks (a), (b), then PREREG.md,
-  only then the coverage on real data.
+- Only after this is in main: python score_all.py, the first coverage on real data (check (d)).
 
 ## Open points
 - The student has not yet answered the three questions of stage 0.
-- Decide in PREREG.md: E10 ("questionable" according to its authors), 200 or 1000 simulated spectra.
-- PREREG.md must say that Claude had already seen ANSWERS.md.
+- The student was asked for a prediction of the coverage of methods A and B. No answer yet.
 
 ## What blocks us
 - Nothing.
