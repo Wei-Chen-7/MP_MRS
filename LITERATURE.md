@@ -69,8 +69,10 @@ without a test of the error bars, for example for other molecules.
 
 ## Not read, because the page was blocked
 
-- M. Chandler, PhD thesis, Cardiff 2019, same group and same phantoms as our data. The most
-  important one: <https://orca.cardiff.ac.uk/id/eprint/131875/1/2019chandlermsphd.pdf>
+- M. Chandler, PhD thesis, Cardiff 2019. The most important one, because it is probably about our
+  phantoms E1 to E4: its abstract describes a test of fit programs on phantoms of known
+  composition, and M. Chandler is an author of line 15.
+  <https://orca.cardiff.ac.uk/id/eprint/131875/1/2019chandlermsphd.pdf>
 - Rizzo et al. 2022, conference paper behind line 8:
   <https://link.springer.com/chapter/10.1007/978-3-031-16452-1_68>
 - Full text of line 4: <https://onlinelibrary.wiley.com/doi/10.1002/nbm.4521>

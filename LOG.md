@@ -35,8 +35,8 @@ Facts only: commands, numbers, decisions. The newest entry is at the end.
   of phantoms. Three papers count it on simulated spectra: Marjańska 2022, Clarke 2021 and
   Merkofer 2026. The first two were not in the list in CLAUDE.md. Table, searches and limits:
   LITERATURE.md (17 papers on MRS). Figure: `python fig_literature.py`.
-- Blocked for this machine: the PhD thesis of M. Chandler (Cardiff 2019, same group, same
-  phantoms), Rizzo 2022 (MICCAI), the full text of Landheer & Juchem 2021. The links are in
+- Blocked for this machine: the PhD thesis of M. Chandler (Cardiff 2019, same group, probably
+  the same phantoms), Rizzo 2022 (MICCAI), the full text of Landheer & Juchem 2021. The links are in
   LITERATURE.md.
 
 ### Facts in the data paper that differ from CLAUDE.md or add to it

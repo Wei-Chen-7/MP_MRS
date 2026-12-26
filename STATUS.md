@@ -18,7 +18,7 @@ Updated: 2026-12-26 (end of session 1)
 - Decide before PREREG.md: what to do with sample GEL02 of E11 (poor water suppression) and with
   the two repetition times (TR 2 s and 3 s), and 200 or 1000 simulated spectra in check (a).
 - To fetch by hand, the pages block this machine: the thesis of M. Chandler first (links in
-  LITERATURE.md). It is about the same phantoms.
+  LITERATURE.md). It is probably about the same phantoms.
 - PREREG.md must say that Claude had already seen ANSWERS.md.
 
 ## What blocks us
