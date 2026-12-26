@@ -1,7 +1,7 @@
 """Stage 3: the full posterior of R for every spectrum, with NUTS and the same model.
 
 Written by Claude.
-Run: python fit_nuts.py      main and extra set -> results/nuts.csv   (about 30 minutes)
+Run: python fit_nuts.py      main and extra set -> results/nuts.csv   (about an hour)
 Least squares describes the posterior by one point and one ellipse. NUTS draws points from the
 posterior itself, so the interval may be lopsided. Two things differ from least squares:
 the noise is unknown and part of the posterior, and nothing is replaced by a straight line.
@@ -49,7 +49,7 @@ def sample(d, x, seed, draws=1000):
     """Four chains. Returns a_GABA/a_NAA with the shape (chain, draw), R-hat, effective draws, and
     the number of divergences (steps where the sampler got lost)."""
     noise = m.noise_from_misfit(x, d)
-    mcmc = sampler(draws)
+    mcmc = sampler(draws, d["t"].size, d["ppm"].size)
     mcmc.run(jax.random.PRNGKey(seed), d, x, np.linalg.cholesky(m.covariance(x, d, noise)), noise,
              extra_fields=("diverging",))
     R = np.asarray(mcmc.get_samples(group_by_chain=True)["ratio"])
@@ -59,12 +59,13 @@ def sample(d, x, seed, draws=1000):
 SAMPLERS = {}
 
 
-def sampler(draws):
-    """Build the sampler once per process: compiling it takes longer than running it."""
-    if draws not in SAMPLERS:
-        SAMPLERS[draws] = MCMC(NUTS(posterior), num_warmup=300, num_samples=draws, num_chains=4,
-                               chain_method="vectorized", progress_bar=False, jit_model_args=True)
-    return SAMPLERS[draws]
+def sampler(draws, *size):
+    """Build each sampler only once per process, because compiling takes long. Data of another size
+    need their own one: NumPyro stops with an error if an old sampler meets a new size."""
+    if (draws, *size) not in SAMPLERS:
+        SAMPLERS[draws, *size] = MCMC(NUTS(posterior), num_warmup=300, num_samples=draws, num_chains=4,
+                                      chain_method="vectorized", progress_bar=False, jit_model_args=True)
+    return SAMPLERS[draws, *size]
 
 
 def careful_sample(d, x, seed):

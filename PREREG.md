@@ -167,3 +167,7 @@ Merged into main on 2026-12-26, 07:56 UTC (pull request 3). Nothing above this l
 
 - 2026-12-26, after the first coverage of A and B was seen: `explore_errors.py` and `fig_why.py` were added.
   They show what the errors look like (slope, offset, the creatine line). No method uses them.
+- 2026-12-26, after the first coverage of A and B, before any result of C to G on real spectra:
+  `fit_nuts.py` stopped with an error at the 37th spectrum, the first one with another number of data points (NumPyro
+  can't use an old sampler for data of a new size). Now each size has its own sampler. Model, seeds and settings
+  are the same. `gains.py` and `repair.py` now also write down the divergences of the sampler. No method changed.

@@ -227,3 +227,24 @@ This is so low that we looked for three possible mistakes:
   them below zero. There the fit uses negative GABA to repair the shape of the big creatine line, which sits
   on the same place.
 - The main analysis stays as it was planned.
+- Not only our fit gives too little GABA. The paper of the data (https://arxiv.org/abs/2602.20289v2, Section
+  7.2) reports slopes below one for all seven of its methods, LCModel included. Relaxation was not modelled
+  there, and we found no relaxation times for these phantoms.
+
+### Stage 3: NUTS and the uncertain gain
+
+- `fit_nuts.py` stopped at the 37th of 159 spectra. Cause: it was the first one (E4b) with another number of data
+  points, and NumPyro can't use an old sampler for data of a new size. Fixed: each size has its own sampler. Tested
+  with the three sizes back and forth. The 36 finished spectra were kept, the run went on from there.
+- `python fit_nuts.py`: 159 spectra, about 55 minutes. Largest R-hat 1.0037, so every spectrum passes the limit of 1.01. Two
+  needed longer chains (E8 with 1 mM GABA, E10/GEL02). 907 divergences in all, at most 75 of 4000 steps in one
+  spectrum. `check_worst.py` samples the worst spectra again.
+- NUTS against least squares (no true values needed): in most spectra the same estimate and the same error bar
+  (median ratio 0.97 to 1.07 in each experiment). In about ten spectra with little GABA the error bar of NUTS is 1.3 to 2.3 times wider:
+  the posterior has two hills (GABA a bit below or a bit above zero, at another place), and least squares sees only one.
+  In E10/GEL02 NUTS leaves the wrong valley of least squares: +0.16 instead of -0.09.
+- `python check_repair.py`, 60 data sets for each world. No peeking: the change is exactly 0. Coverage of the 90 %
+  interval in the experiment left out, world 1 / world 2: D 88.7 +- 1.6 / 90.0 +- 2.7 %, E 89.9 +- 1.6 / 91.6 +- 2.6 %,
+  F 96.9 +- 0.9 / 95.6 +- 1.6 %, G 98.4 +- 0.6 / 96.2 +- 2.0 %. So on simulated experiments the repairs do what they should.
+- Before the first look at C to G on real spectra. The student gave no prediction. Claude's guess: C 15 %, D 75 % and three
+  times as wide as B, E 80 %, F and G 95 % and very wide.

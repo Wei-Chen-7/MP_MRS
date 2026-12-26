@@ -26,16 +26,16 @@ def repair(table, leave_out, with_offset, prior=1.0):
 
     Returns their row numbers in the table, the median of R for each of them, the ends of the intervals
     (columns as in ENDS), and what was learned: (median gain, spread of ln gain, spread of the offset,
-    R-hat)."""
+    R-hat, divergences)."""
     names, group = np.unique(table["experiment"], return_inverse=True)
     left = np.flatnonzero(np.isin(names, leave_out))
-    gain, offset, rhat = learn(table["mean"], table["sd"], table["truth"], group, left, with_offset, prior)
+    gain, offset, rhat, diverging = learn(table["mean"], table["sd"], table["truth"], group, left, with_offset, prior)
     rows = np.flatnonzero(np.isin(group, left))
     median, ends = np.empty(len(rows)), np.empty((len(rows), len(ENDS)))
     for k, i in enumerate(rows):
         R = repaired(table["draws"][i], gain, offset)
         median[k], ends[k] = np.median(R), np.percentile(R, ENDS)
-    return rows, median, ends, (float(np.median(gain)), float(np.log(gain).std()), float(offset.std()), rhat)
+    return rows, median, ends, (float(np.median(gain)), float(np.log(gain).std()), float(offset.std()), rhat, diverging)
 
 
 def one(job):
@@ -56,6 +56,8 @@ if __name__ == "__main__":
     with open("results/repaired.csv", "w", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow("analysis method left_out experiment series sample median".split()
-                        + [f"p{end:g}" for end in ENDS] + "gain gain_spread offset_spread rhat".split())
+                        + [f"p{end:g}" for end in ENDS] + "gain gain_spread offset_spread rhat diverging".split())
         writer.writerows([[f"{v:.5g}" if isinstance(v, float) else v for v in row] for row in rows])
-    print(f"{len(jobs)} times learned -> results/repaired.csv, largest R-hat {max(r[-1] for r in rows):.4f}")
+    learned = {(r[0], r[1], r[2]): r[-2:] for r in rows}
+    print(f"{len(jobs)} times learned -> results/repaired.csv, largest R-hat {max(r for r, _ in learned.values()):.4f}, "
+          f"divergences in {sum(d > 0 for _, d in learned.values())} of {len(learned)}, at most {max(d for _, d in learned.values())} of 4000 steps")
