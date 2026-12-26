@@ -1,7 +1,7 @@
 """Stage 3: the full posterior of R for every spectrum, with NUTS and the same model.
 
 Written by Claude.
-Run: python fit_nuts.py      main and extra set -> results/nuts.csv   (about 30 minutes)
+Run: python fit_nuts.py      main and extra set -> results/nuts.csv   (about an hour)
 Least squares describes the posterior by one point and one ellipse. NUTS draws points from the
 posterior itself, so the interval may be lopsided. Two things differ from least squares:
 the noise is unknown and part of the posterior, and nothing is replaced by a straight line.
@@ -45,36 +45,47 @@ def posterior(d, centre, shape, noise):
     numpyro.deterministic("ratio", x[1] / x[0])
 
 
-def sample(d, x, seed, draws=1000):
-    """Four chains. Returns a_GABA/a_NAA with the shape (chain, draw), R-hat, effective draws, and
-    the number of divergences (steps where the sampler got lost)."""
-    noise = m.noise_from_misfit(x, d)
-    mcmc = sampler(draws)
-    mcmc.run(jax.random.PRNGKey(seed), d, x, np.linalg.cholesky(m.covariance(x, d, noise)), noise,
-             extra_fields=("diverging",))
-    R = np.asarray(mcmc.get_samples(group_by_chain=True)["ratio"])
-    return R, float(gelman_rubin(R)), float(effective_sample_size(R)), int(mcmc.get_extra_fields()["diverging"].sum())
+def draw_until_enough(mcmc, name, seed, *data, enough=400):
+    """Four chains go on, block after block, until they agree (R-hat below 1.01) and hold enough effective
+    draws. Both limits, 1.01 and 400, are the advice of https://arxiv.org/abs/1903.08008, Section 2.
+    After 16 blocks we stop in any case. (One long block would be simpler, but it needs too much memory.)
+    Returns the draws of one number, with the shape (chain, draw), and [R-hat, effective draws,
+    divergences, draws per chain]. A divergence is a step where the sampler got lost."""
+    mcmc.post_warmup_state = None  # new data: begin with a warm-up
+    key, blocks, diverging = jax.random.PRNGKey(seed), [], 0
+    while len(blocks) < 16:
+        mcmc.run(key, *data, extra_fields=("diverging",))
+        blocks.append(np.asarray(mcmc.get_samples(group_by_chain=True)[name]))
+        diverging += int(mcmc.get_extra_fields()["diverging"].sum())
+        mcmc.post_warmup_state = mcmc.last_state  # the next block starts here
+        key = mcmc.last_state.rng_key
+        draws = np.concatenate(blocks, axis=1)
+        rhat, effective = np.max(gelman_rubin(draws)), np.min(effective_sample_size(draws))
+        if rhat < 1.01 and effective >= enough:
+            break
+    return draws, [float(rhat), float(effective), diverging, draws.shape[1]]
 
 
 SAMPLERS = {}
 
 
-def sampler(draws):
-    """Build the sampler once per process: compiling it takes longer than running it."""
-    if draws not in SAMPLERS:
-        SAMPLERS[draws] = MCMC(NUTS(posterior), num_warmup=300, num_samples=draws, num_chains=4,
-                               chain_method="vectorized", progress_bar=False, jit_model_args=True)
-    return SAMPLERS[draws]
+def sampler(*size):
+    """Build each sampler only once per process, because compiling takes long. Data of another size
+    need their own one: NumPyro stops with an error if an old sampler meets a new size."""
+    if size not in SAMPLERS:
+        SAMPLERS[size] = MCMC(NUTS(posterior), num_warmup=300, num_samples=1000, num_chains=4,
+                              chain_method="vectorized", progress_bar=False, jit_model_args=True)
+    return SAMPLERS[size]
 
 
-def careful_sample(d, x, seed):
-    """Longer and longer chains, until the four of them agree (R-hat below 1.01).
-    Returns the draws, and [mean, sd, R-hat, effective draws, divergences, draws per chain]."""
-    for draws in (1000, 4000, 16000):
-        ratio, rhat, effective, diverging = sample(d, x, seed, draws)
-        if rhat < 1.01:
-            break
-    return ratio, [float(ratio.mean()), float(ratio.std()), rhat, effective, diverging, draws]
+def careful_sample(d, x, seed, enough=400):
+    """Draws of a_GABA/a_NAA for one spectrum, x is its least-squares fit. Returns them, and
+    [mean, sd, R-hat, effective draws, divergences, draws per chain]."""
+    noise = m.noise_from_misfit(x, d)
+    shape = np.linalg.cholesky(m.covariance(x, d, noise))
+    ratio, health = draw_until_enough(sampler(d["t"].size, d["ppm"].size), "ratio", seed, d, x, shape, noise,
+                                      enough=enough)
+    return ratio, [float(ratio.mean()), float(ratio.std()), *health]
 
 
 def one(job):

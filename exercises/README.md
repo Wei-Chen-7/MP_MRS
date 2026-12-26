@@ -13,4 +13,5 @@ No solution is written down here, only hints.
 | `ex4_gain.py`: the gain only multiplies R | 3 | `repaired()` in gains.py, tested by check_after.py | not yet |
 | `ex5_how_many.py`: how many experiments we need | 4 | `threshold()` in conformal.py, without the answer | not yet |
 
-`ideas.md` (in Chinese) explains every new idea of the project on one small example.
+Three notes in Chinese: `reading_order.md` says in which order to read the code, `ideas.md` explains every new
+idea of the project on one small example, and `questions.md` has three short questions for each stage.

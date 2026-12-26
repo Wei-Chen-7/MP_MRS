@@ -227,3 +227,129 @@ This is so low that we looked for three possible mistakes:
   them below zero. There the fit uses negative GABA to repair the shape of the big creatine line, which sits
   on the same place.
 - The main analysis stays as it was planned.
+- Not only our fit gives too little GABA. The paper of the data (https://arxiv.org/abs/2602.20289v2, Section
+  7.2) reports slopes below one for all seven of its methods, LCModel included. Relaxation was not modelled
+  there, and we found no relaxation times for these phantoms.
+
+### Stage 3: NUTS and the uncertain gain
+
+- `fit_nuts.py` stopped at the 37th of 159 spectra. Cause: it was the first one (E4b) with another number of data
+  points, and NumPyro can't use an old sampler for data of a new size. Fixed: each size has its own sampler. Tested
+  with the three sizes back and forth. The 36 finished spectra were kept, the run went on from there.
+- `python fit_nuts.py`: 159 spectra, about 55 minutes. Largest R-hat 1.0037, so every spectrum passes the limit of 1.01. Two
+  needed longer chains (E8 with 1 mM GABA, E10/GEL02). 907 divergences in all, at most 75 of 4000 steps in one
+  spectrum. `check_worst.py` samples the worst spectra again.
+- NUTS against least squares (no true values needed): in most spectra the same estimate and the same error bar
+  (median ratio 0.97 to 1.07 in each experiment). In about ten spectra with little GABA the error bar of NUTS is 1.3 to 2.3 times wider:
+  the posterior has two hills (GABA a bit below or a bit above zero, at another place), and least squares sees only one.
+  In E10/GEL02 NUTS leaves the wrong valley of least squares: +0.16 instead of -0.09.
+- `python check_repair.py`, 60 data sets for each world. No peeking: the change is exactly 0. Coverage of the 90 %
+  interval in the experiment left out, world 1 / world 2: D 88.7 +- 1.6 / 90.0 +- 2.7 %, E 89.9 +- 1.6 / 91.6 +- 2.6 %,
+  F 96.9 +- 0.9 / 95.6 +- 1.6 %, G 98.4 +- 0.6 / 96.2 +- 2.0 %. So on simulated experiments the repairs do what they should.
+- Before the first look at C to G on real spectra. The student gave no prediction. Claude's guess: C 15 %, D 75 % and three
+  times as wide as B, E 80 %, F and G 95 % and very wide.
+- `python repair.py` (180 times learned, largest R-hat 1.0094, one divergence), then `python score_all.py`.
+  90 % intervals, 145 real spectra with GABA from 11 experiments (in brackets the 95 % range from whole experiments):
+
+  | | contains the truth | median width | interval score | score minus score of B |
+  |---|---|---|---|---|
+  | B, least squares | 11 % (1 to 27) | 0.11 | 2.62 | - |
+  | C, NUTS | 11 % (1 to 26) | 0.12 | 2.51 | -0.11 (-0.19 to -0.04) |
+  | D, uncertain gain | 85 % (64 to 97) | 0.53 | 0.92 | -1.70 (-3.27 to -0.03) |
+  | E, also an uncertain offset | 88 % (66 to 99) | 0.51 | 0.89 | -1.73 (-3.31 to -0.11) |
+
+- The better sampler changes nothing: C has the same model as B, so it has the same blind spot. In 121 of 145
+  spectra the interval of C lies completely below the truth.
+- In the words of PREREG.md: D and E work. The error bar may be honest (the range contains 90 %), and the score is better than
+  the scores of A and B. For D this is a close call: without E10, or with priors twice as wide, the range of the difference
+  to B contains zero (-3.33 to +0.06 and -3.25 to +0.02), so there it is not certain.
+- The price: the interval of D is five times as wide as that of B. The typical true value is 0.33, the typical width is 0.53.
+- What D learns: gain about 0.64, spread of ln(gain) about 0.37. The width comes from this spread, not from the noise.
+- Main set alone: D 90 % (78 to 97), width 0.35. E 94 % (83 to 99), width 0.38.
+- D misses 12 of 16 spectra of E5. Its gain is the largest of all (slope 1.31, the others 0.58 to 0.83).
+- Samples without GABA: the 90 % interval contains 0 in 4, 5, 8, 8, 9 of 14 (A, B, C, D, E).
+
+Is this too good? Three ways it could be wrong:
+
+1. The truth of the tested experiment leaks into the learning? No. Nonsense in its place changes nothing (check_repair.py).
+2. Two experiments used the same bottles? No. "Different experiments scanned different objects"
+   (https://arxiv.org/abs/2602.20289v2, Appendix B.1). But the solutions (E1 to E3) share a preparation history.
+3. The coverage is high only because E5 makes all other intervals wide? No. Without E5, D gives 89 % (77 to 97) with
+   width 0.34, E 92 % (82 to 99) with 0.37. This was a look after the result, not a part of the plan.
+
+- `python check_after.py` (may the gain wait until after the fit?): **failed** at the first run. In 9 of 10 spectra the two
+  ways differ by 0.4 to 2.9 % of the width, in E10/GEL02 by 6.1 % (limit 5 %), and there the full run had R-hat 1.0102.
+  Possible cause: this is the hardest of all spectra, with two valleys, and 400 effective draws are too few to see a difference of
+  5 %. Test: longer chains on both sides, same limit. If the formula is wrong, the difference stays.
+
+### Stage 3: longer chains, and the final table
+
+- While we looked for the cause of that failure we checked how many effective draws every spectrum has. The advice of the
+  authors of R-hat (https://arxiv.org/abs/1903.08008, Section 2) is R-hat below 1.01 *and* at least 400 effective draws. One spectrum had only 69
+  (E14/GABA02), one 259 (E8 with 2 mM GABA). Now `fit_nuts.py` asks for both. It lets the chains go on, block after block, until
+  they are long enough. Of 159 spectra 156 are exactly the same as before. Changed: these two, and E8 with 1 mM GABA (it stops earlier).
+- Why in blocks: one long run of the sampler needs about 4 MB more every second and gives it back only at its end. The computer
+  ran out of memory and killed the process. In blocks it needs at most 1.4 GB, and the draws are exactly the same.
+- With the three new spectra `repair.py` gave D a width of 0.51 instead of 0.53 and G 94 % instead of 97 %. Too much for three spectra. The cause was
+  chance in the learning step: one of the 180 learnings had an R-hat of 1.0103. With other random seeds the width of D was 0.512, 0.513,
+  0.529 and 0.534, its coverage 84.8 % each time. So `gains.py` now takes 4000 instead of 1000 draws per chain. Model and priors are
+  the same. Largest R-hat now 1.0029.
+- **The final table** (90 % intervals, 145 real spectra with GABA, 11 experiments, in brackets the 95 % range from whole experiments):
+
+  | | contains the truth | median width | interval score | score minus score of B |
+  |---|---|---|---|---|
+  | A, least squares, noise from the empty part | 9 % (1 to 21) | 0.07 | 2.88 | +0.26 (+0.20 to +0.33) |
+  | B, least squares, noise from the misfit | 11 % (1 to 27) | 0.11 | 2.62 | - |
+  | C, NUTS | 11 % (1 to 26) | 0.12 | 2.51 | -0.11 (-0.20 to -0.04) |
+  | D, uncertain gain | 85 % (64 to 97) | 0.52 | 0.92 | -1.70 (-3.27 to -0.03) |
+  | E, also an uncertain offset | 88 % (66 to 99) | 0.51 | 0.88 | -1.74 (-3.32 to -0.11) |
+  | F, B stretched | 96 % (84 to 100) | 0.92 | 1.10 | -1.52 (-2.95 to -0.28) |
+  | G, E stretched | 94 % (82 to 100) | 0.78 | 0.93 | -1.69 (-3.05 to -0.59) |
+
+- Against the first run: C, D and E have the same coverage, only G fell from 97 to 94 %. Everything written above about D and E stays true.
+- Other levels: the 50 and 80 % intervals contain the truth in 6 and 8 % (B), 49 and 79 % (D), 50 and 80 % (E). But at these two levels the range of
+  the difference in the score between D and B contains zero (-0.56 to +0.20 and -1.59 to +0.18). So the better score of D is only certain
+  at 90 %, and there by a hair (-0.03).
+- Main set alone: D 90 % (78 to 97), width 0.35. E 93 % (82 to 99), width 0.38. Without E10: D 86 % (61 to 99), and the range of the
+  difference in the score is -3.33 to +0.09, so there it is not certain. With priors twice as wide it is -3.25 to +0.004.
+- Without E5 again (a look after the result, not a part of the plan): D 89 % (77 to 97), width 0.35. E 92 % (82 to 98), width 0.37. There the better
+  score of D is certain at all three levels (difference to B at 50, 80, 90 %: -0.67 to -0.21, -1.82 to -0.61, -3.70 to -1.30). So E5 is the
+  reason why it is not certain with all 11 experiments.
+- Every experiment with the same weight: B 12 % (1 to 28), C 14 % (1 to 33), D 84 % (67 to 96), E 88 % (70 to 99). If the labels
+  may be 10 % off: B 18 %, C 21 %, D 88 %, E 90 %. So label errors of this size do not explain the result of B.
+- In 6 of the 14 samples without GABA even the upper limit of D is below zero, which is impossible: it is the negative GABA
+  under the creatine line again, and an uncertain gain can't repair that. For E it is 5 of 14.
+
+### Stage 4: the conformal method for groups
+
+- `python conformal.py`, 4000 simulated data sets with 11 groups: the stretched 90 % interval has 96.9 % (the theorem says
+  90 to 100 %), the interval that is not stretched 75.4 %.
+- Real spectra: the lines F and G of the final table. In the words of PREREG.md both work: they are not too small, their score is better than
+  that of B, and the range of the difference does not contain zero. But the scores of D and E are as good, with smaller intervals.
+- Without E10 the ranges are 95 to 100 % (F) and 97 to 100 % (G): there the error bars are bigger than needed.
+- Samples without GABA: both contain 0 in 14 of 14.
+
+### Checks of NUTS
+
+- `python check_nuts.py 200`: passed. Largest R-hat 1.0051. The 90 % interval contains the truth in 88.5 % of 200 simulated spectra (50 %: 49.0,
+  80 %: 79.0). Least squares on the same spectra: 85.5 % (46.0, 78.5). With only 200 spectra the sampling error is 2 points; on
+  1000 spectra least squares had 88.6 %.
+- `python check_worst.py` (the ten spectra with the most divergences, sampled again with smaller steps): **failed** at the first run. In one of ten, E9b/GEL07,
+  an end of the 90 % interval moved by 5.4 % of the width (limit 5 %). Two possible causes: too few draws in the second run (2161 effective),
+  or a corner of the posterior that the usual sampler misses. Test on the two spectra with the largest moves (E9b/GEL07 and E4b/GABA02): both samplers with
+  16000 draws per chain. Then the ends differ by 0.4 and 0.5 % of the width, although the usual sampler had 145 and 73 divergences. So it was
+  too few draws, and the divergences do no harm. Now the second run takes at least 8000 effective draws, the limit is the same.
+  Second run: **passed**, largest move 3.8 %, R-hat at most 1.0004.
+- `python check_repair.py` again, with the longer chains of `gains.py`: no peeking, the change is exactly 0. Coverage of the 90 % interval,
+  world 1 / world 2: D 88.3 +- 1.6 / 90.0 +- 2.7 %, E 89.9 +- 1.6 / 91.6 +- 2.5 %, F 96.9 +- 0.9 / 95.6 +- 1.6 %, G 98.6 +- 0.5 / 96.2 +- 2.0 %.
+- `python check_after.py` again, now with longer chains on both sides: **failed again**, in the same spectrum. In 9 of 10 spectra the two ways differ by 0.4 to
+  3.3 % of the width (limit 5 %). In E10/GEL02 the 5 % point differs by 21.6 %. So the chains were not the whole story. Two tests of the cause:
+  1. Is the formula wrong? No. If way 1 starts from the same draws of rho as way 2, the difference in this spectrum is 0.5 % (at most 3.8 % in the others).
+  2. Is the posterior different? No. It has two valleys, and the small one holds about 4 %, so the 5 % point sits at the edge between them. Both ways
+     again with two other seeds (8 chains with 16000 draws for each way): the small valley holds 4.4 +- 0.8 % (way 1) and 4.3 +- 0.5 % (way 2), in single
+     chains 1.5 to 9.2 %. Without the small valley all points from 5 to 95 % agree within 0.0005. (A one-time test, its script is not in the repository.)
+
+  So the gain may wait until after the fit. But the chains seldom jump between the two valleys, and even all these draws give the 5 % point of this spectrum
+  only to +- 0.02, a tenth of the width. So the check can't pass there. It stays as it is: failed in 1 of 10 spectra.
+- What this means for the result: the lower end of C, D and E is uncertain in E10/GEL02. D misses the truth there by only 0.01. That is one of
+  145 spectra, 0.7 points of coverage.

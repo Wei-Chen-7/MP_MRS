@@ -27,12 +27,13 @@ checks)
     python check_simulated.py 1000          # least squares has the right coverage on simulated spectra
     python check_after.py                   # the gain may wait until after the fit
     python check_nuts.py 200                # NUTS has the right coverage on simulated spectra
+    python check_worst.py                   # the NUTS runs that look worst, sampled again
     python check_repair.py                  # the repairs, on simulated experiments
     exit
     ;;
 esac
 
 python score_all.py                         # coverage, width, score -> results/
-python explore_errors.py                    # what the errors look like (slope and offset)
+python explore_errors.py                    # what the errors look like (slope and offset), no method uses it
 python stress.py                            # the stress set (fits it if its tables are not there)
 for figure in fig_literature fig_noise fig_e3 fig_coverage fig_why fig_repair; do python $figure.py; done

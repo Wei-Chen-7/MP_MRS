@@ -13,7 +13,7 @@ matplotlib.rcdefaults()  # do not let the settings of one computer change the fi
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-BLUE, TINT, INK, GRAY, LIGHT = "#257de0", "#cce3fd", "#191919", "#666666", "#b5b5b5"
+BLUE, TINT, INK, GRAY, LIGHT = "#257de0", "#a5cbf8", "#191919", "#666666", "#b5b5b5"
 LABELS = {
     "A": "A  least squares,\nnoise from the empty part",
     "B": "B  least squares,\nnoise from the misfit",
@@ -28,6 +28,9 @@ with open("results/coverage.csv") as file:
     rows = {r["method"]: r for r in csv.DictReader(file) if r["analysis"] == "all 11 experiments" and float(r["level"]) == 0.9}
 with open("results/per_experiment.csv") as file:
     single = [(r["method"], 100 * int(r["hits"]) / int(r["spectra"])) for r in csv.DictReader(file)]
+with open("results/intervals.csv") as file:
+    truth = [float(r["truth"]) for r in csv.DictReader(file) if r["method"] == "B" and r["level"] == "0.9"]
+typical = float(np.median([t for t in truth if t > 0]))
 
 fig, axes = plt.subplots(1, 3, figsize=(11, 0.9 + 0.62 * len(rows)), sharey=True, layout="constrained", width_ratios=[1.35, 1, 1])
 titles = ("How often is the true GABA/NAA inside? (%)", "Width of the interval (median)", "Interval score (lower is better)")
@@ -38,7 +41,8 @@ for ax, name, title, factor in zip(axes, ("coverage", "width", "score"), titles,
         value, low, high = [factor * float(r[name + end]) for end in ("", "_low", "_high")]
         if name == "coverage":
             dots = np.array([share for m, share in single if m == method])
-            ax.scatter(dots, k + rng.uniform(-0.12, 0.12, dots.size), s=16, color=TINT if color == BLUE else "#dddddd", lw=0, zorder=1)
+            # Below the line, so that no number covers them. Moved up and down by chance, or equal ones hide each other.
+            ax.scatter(dots, k + rng.uniform(0.17, 0.38, dots.size), s=16, color=TINT if color == BLUE else "#c4c4c4", lw=0, zorder=1)
         ax.plot([low, high], [k, k], color=color, lw=2, zorder=2, solid_capstyle="round")
         ax.scatter(value, k, s=70, color=color, edgecolor="white", lw=1.5, zorder=3)
         ax.annotate(f"{value:.0f} %" if name == "coverage" else f"{value:.2f}", (value, k), xytext=(0, 8), textcoords="offset points",
@@ -50,9 +54,14 @@ for ax, name, title, factor in zip(axes, ("coverage", "width", "score"), titles,
     ax.tick_params(axis="x", colors=GRAY)
 axes[0].axvline(90, color=INK, lw=1, ls=(0, (4, 3)), zorder=0)
 axes[0].annotate("promised", (90, -0.62), xytext=(-4, 0), textcoords="offset points", color=GRAY, fontsize=9, ha="right", va="center")
-axes[0].set(xlim=(0, 103), yticks=range(len(rows)), ylim=(len(rows) - 0.5, -0.8))
+axes[1].axvline(typical, color=INK, lw=1, ls=(0, (4, 3)), zorder=0)
+axes[1].annotate(f"typical true value: {typical:.2f}", (typical, -0.62), xytext=(4, 0), textcoords="offset points", color=GRAY,
+                 fontsize=9, va="center")
+axes[0].set(xlim=(-2, 103), yticks=range(len(rows)), ylim=(len(rows) - 0.5, -0.8))
 axes[0].set_yticklabels([LABELS[m] for m in rows], color=INK, fontsize=9.5)
 for ax in axes[1:]:
     ax.set_xlim(0, 1.06 * ax.get_xlim()[1])
+fig.supxlabel(f"90 % intervals for GABA/NAA. Big dot: all {rows['B']['spectra']} spectra. Line: 95 % range from drawing whole "
+              "experiments. Small dots: single experiments.", color=GRAY, fontsize=9)
 fig.savefig("figures/repair.png", dpi=160, metadata={"Software": None})
 print("-> figures/repair.png")
