@@ -102,9 +102,9 @@ Slope: of estimate (B) against truth. It should be 1. "Main set" are the first e
   the reasons why the gain changes.
 - **E5 is special.** All its bottles have the same GABA and the same NAA. Only the glutamine changes, so there is no line, and the slope is estimate /
   truth. How much GABA we find there depends on the fit: 1.31 with the planned fit, 1.00 without the small shifts, 0.89 with a
-  stiffer baseline. E5 gives 9 of the 16 hits of B and 12 of the 22 misses of D. The paper of the data did not use E5 and E10. It says
-  that they were made "for other projects with additional metabolites" (https://arxiv.org/abs/2602.20289v2, Section 3.3). The files of the data
-  set name none.
+  stiffer baseline. E5 gives 9 of the 16 hits of B and 12 of the 22 misses of D.
+- **E5, E10 and E16 are not in the paper of the data.** It says that E5 and E10 were made "for other projects with additional metabolites"
+  (https://arxiv.org/abs/2602.20289v2, Section 3.3), but the files of the data set name none.
 - **The 14 samples without GABA** are not in the numbers above, as planned. Here the interval should contain 0. The 90 % intervals do this in
   A 4, B 5, C 8, D 8, E 9, F 14, G 14 of 14. In 6 samples even the upper limit of D lies below zero. The reason is the offset, see the next part.
 - E16 has one more sample, without NAA. It has no ratio and is left out.
