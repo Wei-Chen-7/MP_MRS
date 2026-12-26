@@ -248,3 +248,36 @@ This is so low that we looked for three possible mistakes:
   F 96.9 +- 0.9 / 95.6 +- 1.6 %, G 98.4 +- 0.6 / 96.2 +- 2.0 %. So on simulated experiments the repairs do what they should.
 - Before the first look at C to G on real spectra. The student gave no prediction. Claude's guess: C 15 %, D 75 % and three
   times as wide as B, E 80 %, F and G 95 % and very wide.
+- `python repair.py` (180 times learned, largest R-hat 1.0094, one divergence), then `python score_all.py`.
+  90 % intervals, 145 real spectra with GABA from 11 experiments (in brackets the 95 % range from whole experiments):
+
+  | | contains the truth | median width | interval score | score minus score of B |
+  |---|---|---|---|---|
+  | B, least squares | 11 % (1 to 27) | 0.11 | 2.62 | - |
+  | C, NUTS | 11 % (1 to 26) | 0.12 | 2.51 | -0.11 (-0.19 to -0.04) |
+  | D, uncertain gain | 85 % (64 to 97) | 0.53 | 0.92 | -1.70 (-3.27 to -0.03) |
+  | E, also an uncertain offset | 88 % (66 to 99) | 0.51 | 0.89 | -1.73 (-3.31 to -0.11) |
+
+- The better sampler changes nothing: C has the same model as B, so it has the same blind spot. In 121 of 145
+  spectra the interval of C lies completely below the truth.
+- In the words of PREREG.md: D and E work. The error bar may be honest (the range contains 90 %), and the score is better than
+  the scores of A and B. For D this is a close call: without E10, or with priors twice as wide, the range of the difference
+  to B contains zero (-3.33 to +0.06 and -3.25 to +0.02), so there it is not certain.
+- The price: the interval of D is five times as wide as that of B. The typical true value is 0.33, the typical width is 0.53.
+- What D learns: gain about 0.64, spread of ln(gain) about 0.37. The width comes from this spread, not from the noise.
+- Main set alone: D 90 % (78 to 97), width 0.35. E 94 % (83 to 99), width 0.38.
+- D misses 12 of 16 spectra of E5. Its gain is the largest of all (slope 1.31, the others 0.58 to 0.83).
+- Samples without GABA: the 90 % interval contains 0 in 4, 5, 8, 8, 9 of 14 (A, B, C, D, E).
+
+Is this too good? Three ways it could be wrong:
+
+1. The truth of the tested experiment leaks into the learning? No. Nonsense in its place changes nothing (check_repair.py).
+2. Two experiments used the same bottles? No. "Different experiments scanned different objects"
+   (https://arxiv.org/abs/2602.20289v2, Appendix B.1). But the solutions (E1 to E3) share a preparation history.
+3. The coverage is high only because E5 makes all other intervals wide? No. Without E5, D gives 89 % (77 to 97) with
+   width 0.34, E 92 % (82 to 99) with 0.37. This was a look after the result, not a part of the plan.
+
+- `python check_after.py` (may the gain wait until after the fit?): **failed** at the first run. In 9 of 10 spectra the two
+  ways differ by 0.4 to 2.9 % of the width, in E10/GEL02 by 6.1 % (limit 5 %), and there the full run had R-hat 1.0102.
+  Possible cause: this is the hardest of all spectra, with two valleys, and 400 effective draws are too few to see a difference of
+  5 %. Test: longer chains on both sides, same limit. If the formula is wrong, the difference stays.
