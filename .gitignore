@@ -20,3 +20,6 @@ __pycache__/
 .idea/
 .DS_Store
 *.log
+
+# Tables of runs that are not finished yet
+*.part
