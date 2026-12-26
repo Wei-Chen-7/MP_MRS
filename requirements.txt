@@ -1,0 +1,25 @@
+# Exact versions, so that every session gets the same environment. Python 3.12.
+# The packages we use ourselves
+numpy==2.5.5
+scipy==1.18.1
+pydicom==3.0.2
+nibabel==5.5.0
+matplotlib==3.11.2
+numpyro==0.23.0
+# The packages that they need
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+jax==0.12.2
+jaxlib==0.12.2
+kiwisolver==1.5.1
+ml-dtypes==0.7.0
+multipledispatch==1.0.0
+opt-einsum==3.4.0
+packaging==26.4
+pillow==13.0.0
+pyparsing==3.3.4
+python-dateutil==4.0.0
+tqdm==4.70.2
+typing-extensions==4.16.0
+tzdata==2026.6

@@ -1,0 +1,22 @@
+# Data: never commit them, download them with our script
+data/
+*.IMA
+*.ima
+*.dcm
+*.mat
+*.npy
+*.npz
+
+# Environments
+.venv/
+venv/
+env/
+
+# Python and editor leftovers
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+*.log
