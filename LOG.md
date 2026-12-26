@@ -272,8 +272,12 @@ This is so low that we looked for three possible mistakes:
 Is this too good? Three ways it could be wrong:
 
 1. The truth of the tested experiment leaks into the learning? No. Nonsense in its place changes nothing (check_repair.py).
-2. Two experiments used the same bottles? No. "Different experiments scanned different objects"
-   (https://arxiv.org/abs/2602.20289v2, Appendix B.1). But the solutions (E1 to E3) share a preparation history.
+2. Two experiments used the same bottles? By all that is written, no. The README of the data: "if the same set of phantoms was scanned
+   repeatedly [...] the different scans are indicated by a letter (a,b,...) after the number". The paper, about its own experiments: "Different
+   experiments scanned different objects" (https://arxiv.org/abs/2602.20289v2, Appendix B.1). But the five gels of E10 have the same
+   names and contents as five gels of E11, scanned three weeks later. Test: leave out both at the same time when we learn. Then A to G hit
+   and miss exactly the same spectra of E10 and E11 as before. So the result does not hang on this.
+   (An earlier version of this point said that E1 to E3 share a preparation history. Wrong: the paper means the steps within one series.)
 3. The coverage is high only because E5 makes all other intervals wide? No. Without E5, D gives 89 % (77 to 97) with
    width 0.34, E 92 % (82 to 99) with 0.37. This was a look after the result, not a part of the plan.
 
@@ -353,6 +357,8 @@ Is this too good? Three ways it could be wrong:
   only to +- 0.02, a tenth of the width. So the check can't pass there. It stays as it is: failed in 1 of 10 spectra.
 - What this means for the result: the lower end of C, D and E is uncertain in E10/GEL02. D misses the truth there by only 0.01. That is one of
   145 spectra, 0.7 points of coverage.
+- All 159 spectra come from one scanner, a Siemens Skyra (3 T). The file headers say so, with the same serial number in every series except E14,
+  whose files have no header. For E14 the paper says it (https://arxiv.org/abs/2602.20289v2, Section 3.3).
 
 ### The stress set (E2: wrong pH, E6: bad water suppression)
 
@@ -362,3 +368,21 @@ Is this too good? Three ways it could be wrong:
   A, B and C: almost none. E2: the paper gives GABA a gain of 0.09 there (https://arxiv.org/abs/2602.20289v2, Table 30), far below everything that
   the other experiments teach. So D and E contain the truth in less than 10 %, F and G only where there is little GABA.
   E6: the gain there is 0.32 (same table), at the lower edge of what is learned. So D and E contain the truth in about half of the spectra, F and G in most.
+- `python stress.py`, run once on 2026-12-26 from 19:25 to 20:21 UTC. 90 % intervals that contain the truth, samples with GABA (median width):
+
+  | | A | B | C | D | E | F | G |
+  |---|---|---|---|---|---|---|---|
+  | E2, 14 spectra | 1 (0.04) | 2 (0.14) | 3 (0.18) | 4 (0.36) | 4 (0.39) | 12 (1.11) | 7 (0.58) |
+  | E6, 9 spectra | 5 (0.08) | 5 (0.14) | 7 (0.20) | 8 (0.81) | 9 (0.76) | 9 (1.11) | 9 (1.13) |
+
+- The three samples without GABA: 0 lies in the interval of A in 0, of B, C, D and E in 1, of F and G in 3 of them.
+- The sampler: in one of the 26 spectra, E2/GABA00 without creatine, the chains never agreed (R-hat 1.44, 4 effective draws after 16000 draws per chain). So its
+  intervals of C, D, E and G mean nothing. It has no GABA and is not in the table above. All others: R-hat at most 1.0034, at least 604 effective draws.
+- The guess was mostly wrong. Right: A, B and C contain almost nothing in E2, G finds only samples with little GABA there (true R up to 0.27), and F and G
+  contain all of E6. Wrong: A, B and C contain more than half of E6. D and E contain 4 of 14 in E2, not less than one in ten. F contains nearly all
+  of E2, not only the samples with little GABA. D and E contain nearly all of E6, not half.
+- After the result, to understand it (no method uses this): the slope of estimate against truth (least squares) is 0.16 in E2 and 0.67 in E6. In the
+  normal experiments it is 0.58 to 1.31. So in E6 our fit sees GABA as well as elsewhere. The 0.32 of the paper comes from another recipe (magnitude of OFF,
+  1.0 to 4.2 ppm). In E2, D and E contain the truth in the four samples with the least GABA (true R 0.03 to 0.13) and in none of the ten others.
+- A warning that needs no truth, also seen only after the result: in E2 the misfit is 4.0 times the noise (median), in the normal experiments 1.2 to 2.7
+  times (medians), in E6 1.7 times.

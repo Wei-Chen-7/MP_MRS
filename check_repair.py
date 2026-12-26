@@ -1,6 +1,6 @@
 """Stage 4, check on simulated experiments: do the repairs D to G give the right coverage?
 
-Written by Claude. Run: python check_repair.py   (about 10 minutes) -> results/check_repair.csv
+Written by Claude. Run: python check_repair.py   (about 40 minutes) -> results/check_repair.csv
 Part 1, no peeking: we replace the true R of the tested experiment by nonsense. Its repaired intervals
 must not change at all.
 Part 2: each data set copies our design, the same 11 experiments with the same true R and the same error
