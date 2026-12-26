@@ -397,7 +397,7 @@ Is this too good? Three ways it could be wrong:
   gain from the same kind of labels, so an error that all labels share changes nothing for D.
 - GitHub shows the formula `c\,g` as "c,g". Now it is written with a dot.
 - **Everything computed again** in a clone of the commit before pull request 5: the four tables of fits, all 159 rows of nuts.csv, repaired.csv, coverage.csv,
-  intervals.csv, per_experiment.csv and without_gaba.csv have the same bytes as in the repository. The stress set was not fitted again.
+  intervals.csv, per_experiment.csv and without_gaba.csv have the same bytes as in the repository.
 
 ### The fresh-eyes test
 
@@ -437,3 +437,9 @@ What it found, and what happened then. Claude checked every point first; all wer
 11. `explore_errors.py` tested wrong labels, although the plan had this number already. Taken out. In its place: if the line of each experiment is taken away (with the help of
     the truth), the same error bars of B contain the truth in 84 %.
 12. STATUS.md was out of date, and Debian and Ubuntu need the package python3.12-venv. Both are done. There is no licence file: that is a decision of the student.
+
+After these fixes (pull request 8), again from a clean clone from GitHub:
+- `bash make_all.sh`: 1 min 46 s, all tables and figures have the same bytes.
+- The stress set fitted again, only to test the code: 40 minutes, its tables and its figure have the same bytes. So every table of fits
+  (least squares, NUTS, stress set) has been computed twice, with the same result.
+- The five exercises: a right answer passes, a wrong one does not.

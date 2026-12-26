@@ -26,7 +26,7 @@ spectrum is. To see this you need the true content, and that is what phantoms ar
 - The price: it is **about 5 times as wide** (3.5 times in the main set, see below). Its typical width is 0.52, and the
   typical true value is 0.33.
 - Is it better than an interval that never looks at the spectrum? With all 11 experiments this is **not certain**. In the eight
-  experiments of the main set it is.
+  experiments of the main set it is better.
 
 | | method | 90 % interval contains the truth | median width | interval score | score - score of B |
 |---|---|---|---|---|---|
@@ -73,8 +73,8 @@ We asked this only after all results were seen (`rivals.py`). Two simple rivals,
 
 - **No spectrum.** An interval that never looks at the spectrum: the middle 90 % of the true ratios in the other experiments. It contains the
   truth in 88 % (80 to 97 %), its width is 0.85 and its score 1.05 (the dashed line in the figure). The usual error bar B is
-  certainly worse than this: score +1.57 (+0.64 to +2.65). For D the difference is -0.12 (-0.72 to +0.79): not certain. In the main set alone it is
-  -0.61 (-1.24 to -0.23): there D is certainly better.
+  clearly worse than this: score +1.57 (+0.64 to +2.65). For D the difference is -0.12 (-0.72 to +0.79): not certain. In the main set alone it is
+  -0.61 (-1.24 to -0.23): there D is better.
 - **Only correct the gain.** B, divided by the typical gain of the other experiments, with no extra width. It contains the truth in 53 %
   (26 to 75 %). So a correction alone is not enough.
 
