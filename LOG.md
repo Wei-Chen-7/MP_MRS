@@ -72,3 +72,54 @@ Open: the student decides whether we use 1000.
 - Claude has read ANSWERS.md, because it saved the file in session 1. The file holds results of
   a test on real data. So the choices in PREREG.md are not blind on Claude's side, and PREREG.md
   has to say so.
+
+## 2026-12-26, session 1, second part
+
+- The student merged pull request 1 (stage 0).
+- Decision (student): from now on Claude merges its own pull requests. Stage 1 starts today, and
+  Claude may run the whole project to the end. The checks and rules of CLAUDE.md stay.
+- So Claude also writes a version of the [ME] parts that the code needs. Each one is marked in the
+  code, and it waits as an exercise in exercises/. The derivations are not written down.
+- The student fetched the blocked thesis (Chandler 2019, 174 pages). Read: the whole text searched,
+  Chapter 3 read. It is about our phantoms E1 to E4 and holds no test of the error bar of a fit.
+  Now line 18 of LITERATURE.md.
+
+### Stage 1: data
+
+- `python download_data.py`: 628 files, 60.5 MB, 49 s, no failure. Every file has a checksum in
+  data_files.txt, and both sources are pinned to one commit. A second run finds all files.
+  The 476 files of CLAUDE.md, plus 120 files of the paper's export for E1, E3 and E4a-d, 22 info.json
+  and 10 basis files.
+- `python check_reader.py`: all 596 spectrum files of the 22 series can be read. 2048 points of 0.8 ms
+  (E1 to E3, E4a, E4c, E5a, E12b) or 0.5 ms (the others), and 4128 points of 0.25 ms (E14, E15).
+- The labels of all used series match the folder names.
+- E5, E10 and E16: info.json and the README of the data name no other metabolites. The mean
+  misfit of the fit shows no unknown line either, except a weak one at 3.50 ppm in E7, E8, E9a
+  and E10. The file E10/comments says: "This is dataset is questionable (student dataset)."
+- Errors of the labels, from the files of the data set: phantoms.ods gives a lowest and a highest
+  GABA content for E1 (about +-4 %), E2, E3 and E4 (about +-10 %). Glu was weighed with the wrong
+  molar mass (169.11 instead of 187.13 g/mol), so the true Glu is about 10 % below its label.
+- Noise: flat in time (white) in the exports named by info.json, except E14. There it shrinks like
+  exp(-2.48 t) (`python fig_noise.py`), so a filter was applied. The reader function undoes it with
+  exp(2.5 t). The paper's export for E1 to E4 has a filter too, we use it only for check (b).
+
+### Stage 1: model
+
+- Starting point: the formula in CLAUDE.md. Changes, chosen by the misfit, not by the truth:
+  creatine counts as two signals (3.0 and 3.9 ppm), and every signal may sit up to a few Hz beside
+  its simulated place (soft limit, sd 1.5 Hz). Each width may differ from NAA (soft limit, factor
+  1.5). OFF and ON have their own shift and phase. The baseline is a cubic spline, knots every 0.4 ppm.
+- Test on every third sample of the main and extra set (59 samples): with the small shifts, misfit /
+  noise (median) falls from 1.97 to 1.59, and R moves by 2.3 error bars (median). A looser limit
+  (3 Hz instead of 1.5 Hz) moves R by 0.01 error bars. Other knots (0.24 or 0.8 ppm) move it by
+  0.7 to 0.9 error bars.
+- What is left: the misfit has the same shape in all series, mostly at 2.45 to 2.8 ppm, where
+  NAA has its CH2 group. So the simulated signals do not fit the phantoms perfectly.
+- Not blind: while Claude wrote the first version of the fit, it saw the true content of one sample
+  (E3, 5 mM GABA) beside the estimate.
+- `python check_model.py`: with almost no noise all amplitudes come back within 0.04 %. With the
+  noise of E3 (100 simulated spectra) error / error bar has a spread of 0.86 to 1.06.
+- The first version of this check failed (95 % error): least squares ended in a wrong valley.
+  Cause: only the best of nine first guesses was followed. Now the three best ones are.
+- Figure: `python fig_e3.py`, one E3 sample (5 mM GABA, 15 mM NAA). Misfit / noise = 1.56.
+- Not done: the student's own J-coupling simulation of GABA ("if there is time").

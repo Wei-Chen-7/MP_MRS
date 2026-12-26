@@ -1,6 +1,7 @@
 # Literature: who has tested the error bars of MRS?
 
-Searched on 2026-12-26 (session 1).
+Searched on 2026-12-26 (session 1). Line 18 came later on the same day: the page blocks our
+machine, the student fetched the file.
 
 **Question.** Has anyone counted how often the error bar of an MRS fit contains the true
 content, on real spectra of phantoms with known content?
@@ -41,8 +42,9 @@ prediction first (stage 2). The table names the place where they are.
 | 15 | [Jenkins et al. 2021](https://arxiv.org/abs/1909.02163) | Our phantoms E1 to E4: GABA/NAA from common programs (TARQUIN, LCModel, jMRUI, Gannet) against the truth. | They write: "The fit error is one aspect that was not approached in this study." | - | - | no test | full |
 | 16 | [Ma et al. 2026](https://arxiv.org/abs/2602.20289) | The paper of our data: error of seven neural networks and LCModel on 144 phantom spectra. | No error bars of single estimates. The errors of the labels are not included (Section 3.6). | - | - | no test | full |
 | 17 | [Xu et al. 2026](https://arxiv.org/abs/2612.17875) | The same 144 spectra: neural networks trained on more realistic simulated spectra. Slope and error of GABA. | No error bars of single estimates. | - | - | no test | full |
+| 18 | [Chandler 2019](https://orca.cardiff.ac.uk/id/eprint/131875/) | PhD thesis with the work of line 15, our phantoms E1 to E4: GABA/NAA from TARQUIN, LCModel, jMRUI, LWFIT and Gannet against the truth (slope, intercept with 95 % interval, R², Chapter 3). | The error bar of a fit is not tested. | - | - | no test | full |
 
-Lines 13 to 17 are the phantom studies closest to ours. There are more phantom studies
+Lines 13 to 18 are the phantom studies closest to ours. There are more phantom studies
 without a test of the error bars, for example for other molecules.
 
 ## Background
@@ -69,10 +71,6 @@ without a test of the error bars, for example for other molecules.
 
 ## Not read, because the page was blocked
 
-- M. Chandler, PhD thesis, Cardiff 2019. The most important one, because it is probably about our
-  phantoms E1 to E4: its abstract describes a test of fit programs on phantoms of known
-  composition, and M. Chandler is an author of line 15.
-  <https://orca.cardiff.ac.uk/id/eprint/131875/1/2019chandlermsphd.pdf>
 - Rizzo et al. 2022, conference paper behind line 8:
   <https://link.springer.com/chapter/10.1007/978-3-031-16452-1_68>
 - Full text of line 4: <https://onlinelibrary.wiley.com/doi/10.1002/nbm.4521>
