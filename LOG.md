@@ -353,3 +353,12 @@ Is this too good? Three ways it could be wrong:
   only to +- 0.02, a tenth of the width. So the check can't pass there. It stays as it is: failed in 1 of 10 spectra.
 - What this means for the result: the lower end of C, D and E is uncertain in E10/GEL02. D misses the truth there by only 0.01. That is one of
   145 spectra, 0.7 points of coverage.
+
+### The stress set (E2: wrong pH, E6: bad water suppression)
+
+- Before the run: the part of `stress.py` that comes after the fits was tried out in a copy, with E10 and E11 in the place of the stress set and
+  left out of the learning. It gives the same hits for A, B and C as the normal tables. E2 and E6 were still closed.
+- Claude's guess, written down and pushed before the run (90 % intervals, samples with GABA). The student gave no prediction.
+  A, B and C: almost none. E2: the paper gives GABA a gain of 0.09 there (https://arxiv.org/abs/2602.20289v2, Table 30), far below everything that
+  the other experiments teach. So D and E contain the truth in less than 10 %, F and G only where there is little GABA.
+  E6: the gain there is 0.32 (same table), at the lower edge of what is learned. So D and E contain the truth in about half of the spectra, F and G in most.
