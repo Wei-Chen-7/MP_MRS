@@ -386,3 +386,12 @@ Is this too good? Three ways it could be wrong:
   1.0 to 4.2 ppm). In E2, D and E contain the truth in the four samples with the least GABA (true R 0.03 to 0.13) and in none of the ten others.
 - A warning that needs no truth, also seen only after the result: in E2 the misfit is 4.0 times the noise (median), in the normal experiments 1.2 to 2.7
   times (medians), in E6 1.7 times.
+
+### Stage 5
+
+- A clone from GitHub and `bash make_all.sh`: 1 min 47 s, environment and download included. All figures and tables have the same bytes as in the
+  repository.
+- Could wrong labels be the reason (`explore_errors.py`, a look after the result)? If every label is off by 10 %, always in the direction that helps, the 90 %
+  interval of B contains the truth in 18 % of the spectra instead of 11 %. With 4 %: 12 %. So no. D learns the gain from the same kind of labels, so an
+  error that all labels share changes nothing for D.
+- GitHub shows the formula `c\,g` as "c,g". Now it is written with a dot.

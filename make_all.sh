@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # From a fresh clone to every figure.
 #   bash make_all.sh           figures from the tables in results/, download included (about 2 minutes)
-#   bash make_all.sh full      first compute every table again from the spectra (about 1 hour on 4 cores)
-#   bash make_all.sh checks    run every check (about 1.5 hours on 4 cores)
+#   bash make_all.sh full      first compute every table again from the spectra (about 2 hours on 4 cores)
+#   bash make_all.sh checks    run every check (about 4 hours on 4 cores)
 set -euo pipefail
 cd "$(dirname "$0")"
 
