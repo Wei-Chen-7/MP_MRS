@@ -1,6 +1,6 @@
 """Stage 4, the very end: the stress set, E2 (wrong pH) and E6 (bad water suppression). Opened once.
 
-Written by Claude. Run: python stress.py   (about 10 minutes)
+Written by Claude. Run: python stress.py   (about 40 minutes, a few seconds if the fits are there)
 -> results/fits_stress.csv, results/nuts_stress.csv   the fits, as in fit_all.py and fit_nuts.py
    results/stress.csv                                every 90 % interval
 All methods learn from the 11 normal experiments only. Question: do the repaired intervals still hold when

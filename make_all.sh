@@ -36,4 +36,4 @@ esac
 python score_all.py                         # coverage, width, score -> results/
 python explore_errors.py                    # what the errors look like (slope and offset), no method uses it
 python stress.py                            # the stress set (fits it if its tables are not there)
-for figure in fig_literature fig_noise fig_e3 fig_coverage fig_why fig_repair; do python $figure.py; done
+for figure in fig_literature fig_noise fig_e3 fig_coverage fig_why fig_repair fig_stress; do python $figure.py; done

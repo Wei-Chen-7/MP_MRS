@@ -76,16 +76,17 @@ if __name__ == "__main__":
     run_and_save(one, [(k, fits[k]) for k in range(7, 159, 16)], "results/check_after.csv", HEADER)
     with open("results/check_after.csv") as file:
         rows = [[*r.values()] for r in csv.DictReader(file)]
-    passed, second = True, 0
+    failed, second = [], 0
     print("series   effective draws   after the fit: 5, 50, 95 %      full run: 5, 50, 95 %       largest difference / width"
           "\n                                                                                       normal, same draws of rho")
-    for series, _, *numbers in rows:
+    for series, sample, *numbers in rows:
         effective, rhat, effective_full, *nine = map(float, numbers)
         after, full, same_rho = np.reshape(nine, (3, 3))
         off, off_same = (np.abs(R - full).max() / (full[2] - full[0]) for R in (after, same_rho))
-        passed &= off < 0.05 and rhat < 1.01
+        if off >= 0.05 or rhat >= 1.01:
+            failed.append(f"{series}/{sample}")
         second = max(second, off_same)
         print(f"{series:8s} {effective:6.0f} {effective_full:6.0f}   " + "  ".join(f"{v:7.3f}" for v in after) + "      "
               + "  ".join(f"{v:7.3f}" for v in full) + f"      {off:.3f}   {off_same:.3f}")
-    print("check", "passed" if passed else "FAILED", "(differences below 5 % of the width)")
+    print("differences below 5 % of the width:", f"FAILED for {', '.join(failed)}" if failed else "passed")
     print(f"with the same draws of rho on both sides the largest difference is {100 * second:.1f} % of the width")
