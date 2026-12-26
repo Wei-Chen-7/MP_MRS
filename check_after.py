@@ -7,8 +7,9 @@ Way 2, full run: R and ln(gain) are parameters of the sampler, a_GABA = R gain a
 Both use ln(gain) ~ Normal(ln 0.8, 0.2^2), just for this test. They must give the same interval.
 
 One of the ten spectra, E10/GEL02, has two valleys. The small one holds about 4 % of the draws, so
-the 5 % point sits at the edge between them, and it jumps from run to run, whatever the way. So there is a second
-comparison without this noise: the draws of rho from way 2 itself, divided by new draws of the gain.
+the 5 % point sits at the edge between them, and it jumps from run to run, whatever the way. There the check fails
+(see LOG.md). So there is a second comparison without this noise: the draws of rho from way 2 itself, divided by
+new draws of the gain.
 """
 import csv
 

@@ -268,10 +268,6 @@ This is so low that we looked for three possible mistakes:
 - Main set alone: D 90 % (78 to 97), width 0.35. E 94 % (83 to 99), width 0.38.
 - D misses 12 of 16 spectra of E5. Its gain is the largest of all (slope 1.31, the others 0.58 to 0.83).
 - Samples without GABA: the 90 % interval contains 0 in 4, 5, 8, 8, 9 of 14 (A, B, C, D, E).
-- Every experiment with the same weight: B 12 % (1 to 28), C 14 % (1 to 33), D 84 % (67 to 96), E 88 % (70 to 99). If the labels
-  may be 10 % off: B 18 %, C 21 %, D 88 %, E 90 %. So label errors of this size do not explain the result of B.
-- In 6 of the 14 samples without GABA even the upper limit of D is below zero, which is impossible: it is the negative GABA
-  under the creatine line again, and an uncertain gain can't repair that. For E it is 5 of 14.
 
 Is this too good? Three ways it could be wrong:
 
@@ -316,6 +312,9 @@ Is this too good? Three ways it could be wrong:
   at 90 %, and there by a hair (-0.03).
 - Main set alone: D 90 % (78 to 97), width 0.35. E 93 % (82 to 99), width 0.38. Without E10: D 86 % (61 to 99), and the range of the
   difference in the score is -3.33 to +0.09, so there it is not certain. With priors twice as wide it is -3.25 to +0.004.
+- Without E5 again (a look after the result, not a part of the plan): D 89 % (77 to 97), width 0.35. E 92 % (82 to 98), width 0.37. There the better
+  score of D is certain at all three levels (difference to B at 50, 80, 90 %: -0.67 to -0.21, -1.82 to -0.61, -3.70 to -1.30). So E5 is the
+  reason why it is not certain with all 11 experiments.
 - Every experiment with the same weight: B 12 % (1 to 28), C 14 % (1 to 33), D 84 % (67 to 96), E 88 % (70 to 99). If the labels
   may be 10 % off: B 18 %, C 21 %, D 88 %, E 90 %. So label errors of this size do not explain the result of B.
 - In 6 of the 14 samples without GABA even the upper limit of D is below zero, which is impossible: it is the negative GABA
@@ -335,3 +334,22 @@ Is this too good? Three ways it could be wrong:
 - `python check_nuts.py 200`: passed. Largest R-hat 1.0051. The 90 % interval contains the truth in 88.5 % of 200 simulated spectra (50 %: 49.0,
   80 %: 79.0). Least squares on the same spectra: 85.5 % (46.0, 78.5). With only 200 spectra the sampling error is 2 points; on
   1000 spectra least squares had 88.6 %.
+- `python check_worst.py` (the ten spectra with the most divergences, sampled again with smaller steps): **failed** at the first run. In one of ten, E9b/GEL07,
+  an end of the 90 % interval moved by 5.4 % of the width (limit 5 %). Two possible causes: too few draws in the second run (2161 effective),
+  or a corner of the posterior that the usual sampler misses. Test on the two spectra with the largest moves (E9b/GEL07 and E4b/GABA02): both samplers with
+  16000 draws per chain. Then the ends differ by 0.4 and 0.5 % of the width, although the usual sampler had 145 and 73 divergences. So it was
+  too few draws, and the divergences do no harm. Now the second run takes at least 8000 effective draws, the limit is the same.
+  Second run: **passed**, largest move 3.8 %, R-hat at most 1.0004.
+- `python check_repair.py` again, with the longer chains of `gains.py`: no peeking, the change is exactly 0. Coverage of the 90 % interval,
+  world 1 / world 2: D 88.3 +- 1.6 / 90.0 +- 2.7 %, E 89.9 +- 1.6 / 91.6 +- 2.5 %, F 96.9 +- 0.9 / 95.6 +- 1.6 %, G 98.6 +- 0.5 / 96.2 +- 2.0 %.
+- `python check_after.py` again, now with longer chains on both sides: **failed again**, in the same spectrum. In 9 of 10 spectra the two ways differ by 0.4 to
+  3.3 % of the width (limit 5 %). In E10/GEL02 the 5 % point differs by 21.6 %. So the chains were not the whole story. Two tests of the cause:
+  1. Is the formula wrong? No. If way 1 starts from the same draws of rho as way 2, the difference in this spectrum is 0.5 % (at most 3.8 % in the others).
+  2. Is the posterior different? No. It has two valleys, and the small one holds about 4 %, so the 5 % point sits at the edge between them. Both ways
+     again with two other seeds (8 chains with 16000 draws for each way): the small valley holds 4.4 +- 0.8 % (way 1) and 4.3 +- 0.5 % (way 2), in single
+     chains 1.5 to 9.2 %. Without the small valley all points from 5 to 95 % agree within 0.0005. (A one-time test, its script is not in the repository.)
+
+  So the gain may wait until after the fit. But the chains seldom jump between the two valleys, and even all these draws give the 5 % point of this spectrum
+  only to +- 0.02, a tenth of the width. So the check can't pass there. It stays as it is: failed in 1 of 10 spectra.
+- What this means for the result: the lower end of C, D and E is uncertain in E10/GEL02. D misses the truth there by only 0.01. That is one of
+  145 spectra, 0.7 points of coverage.

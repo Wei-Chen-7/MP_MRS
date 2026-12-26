@@ -175,7 +175,8 @@ Merged into main on 2026-12-26, 07:56 UTC (pull request 3). Nothing above this l
   R-hat below 1.01 (both are the advice of https://arxiv.org/abs/1903.08008, Section 2). That changed 3 of 159 spectra, the others are
   exactly the same. `gains.py` takes 4000 instead of 1000 draws per chain, because the width of D jumped by 4 % from one random seed
   to the next. Models, priors and all other settings are the same. LOG.md shows the results before and after.
-- 2026-12-26: `check_after.py` failed in one of its ten spectra at the first run (E10/GEL02, 6.1 % of the width instead of less than 5 %). Now
-  both ways get at least 2000 effective draws, and there is a second comparison without the noise of the draws. The limit is the same.
+- 2026-12-26: `check_after.py` failed in one of its ten spectra (E10/GEL02, 6.1 % of the width instead of less than 5 %). Now both ways get
+  longer chains (2000 effective draws, at most 16000 draws per chain), and there is a second comparison without the noise of the draws.
+  The limit is the same, and the check still fails in this spectrum. LOG.md says why, and why the gain may wait all the same.
 - 2026-12-26: `check_worst.py` was added. It samples the NUTS runs with the most divergences again.
 - 2026-12-26: `parallel.py` stops with an error if a process dies (before, it waited for ever).
