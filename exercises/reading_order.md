@@ -14,7 +14,7 @@
 | 6 | `ideas.md` 第 7 节 | `fit_nuts.py`、`check_nuts.py`、`check_worst.py` | $\hat R$ 和“发散”各说明什么 |
 | 7 | 练习 4：增益 | `gains.py`、`repair.py`、`check_after.py` | 增益从哪里学，为什么可以拟合完再加 |
 | 8 | 练习 5：要几个实验 | `conformal.py`、`check_repair.py` | 重量怎么分，那一份“无穷大”是谁的 |
-| 9 | `questions.md` 全部 | `score_all.py`、`fig_repair.py`、`stress.py`、`PREREG.md` | 主图上的每个数怎么来的 |
+| 9 | `ideas.md` 第 10 节，`questions.md` 全部 | `score_all.py`、`rivals.py`、`fig_repair.py`、`stress.py`、`PREREG.md` | 主图上的每个数怎么来的，闭着眼猜能得几分 |
 
 读一个文件的顺序：先读最上面的说明，再读最下面的 `if __name__ == "__main__":`，它告诉你每一步做什么，最后才读
 中间的函数。

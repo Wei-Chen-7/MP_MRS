@@ -275,8 +275,9 @@ Is this too good? Three ways it could be wrong:
 2. Two experiments used the same bottles? By all that is written, no. The README of the data: "if the same set of phantoms was scanned
    repeatedly [...] the different scans are indicated by a letter (a,b,...) after the number". The paper, about its own experiments: "Different
    experiments scanned different objects" (https://arxiv.org/abs/2602.20289v2, Appendix B.1). But the five gels of E10 have the same
-   names and contents as five gels of E11, scanned three weeks later. Test: leave out both at the same time when we learn. Then A to G hit
-   and miss exactly the same spectra of E10 and E11 as before. So the result does not hang on this.
+   names and contents as five gels of E11, scanned three weeks later. Test, done once without a script in the repository: leave out both at the same
+   time when we learn. At 90 % D, E and F hit and miss exactly the same of their 11 spectra as before. At 50 % one spectrum changes from miss to hit for D
+   (E10/GEL04) and one for F (E11/GEL03), at 80 % one for D (E11/GEL03). The planned analysis without E10 answers the same question.
    (An earlier version of this point said that E1 to E3 share a preparation history. Wrong: the paper means the steps within one series.)
 3. The coverage is high only because E5 makes all other intervals wide? No. Without E5, D gives 89 % (77 to 97) with
    width 0.34, E 92 % (82 to 99) with 0.37. This was a look after the result, not a part of the plan.
@@ -391,7 +392,48 @@ Is this too good? Three ways it could be wrong:
 
 - A clone from GitHub and `bash make_all.sh`: 1 min 47 s, environment and download included. All figures and tables have the same bytes as in the
   repository.
-- Could wrong labels be the reason (`explore_errors.py`, a look after the result)? If every label is off by 10 %, always in the direction that helps, the 90 %
-  interval of B contains the truth in 18 % of the spectra instead of 11 %. With 4 %: 12 %. So no. D learns the gain from the same kind of labels, so an
-  error that all labels share changes nothing for D.
+- Could wrong labels be the reason (planned in PREREG.md, section 9; column coverage_labels_10_percent_off in results/coverage.csv)? If every label is
+  off by 10 %, always in the direction that helps, the 90 % interval of B contains the truth in 18 % of the spectra instead of 11 %. So no. D learns the
+  gain from the same kind of labels, so an error that all labels share changes nothing for D.
 - GitHub shows the formula `c\,g` as "c,g". Now it is written with a dot.
+- **Everything computed again** in a clone of the commit before pull request 5: the four tables of fits, all 159 rows of nuts.csv, repaired.csv, coverage.csv,
+  intervals.csv, per_experiment.csv and without_gaba.csv have the same bytes as in the repository. The stress set was not fitted again.
+
+### The fresh-eyes test
+
+A new Claude agent that had not seen the work got the address of the repository and one task: follow the README from a clean clone and try to break the
+main claim. **The main claim held.**
+
+What it did with its own code (its code is not in the repository, and Claude did not compute these numbers again):
+- Its own fit of all 159 raw spectra: B 10.3 % (3 to 19), width 0.122. Its own version of D: 86.9 % (64 to 99), width 0.62, score minus B
+  -1.67 (-3.18 to -0.14). D on top of its own fit: 85.5 % (61 to 97).
+- 21 other fits (window, baseline, line shape, OFF only, DIFF only): B between 2 and 48 %, D between 83 and 98 %.
+- With the export of the paper for E1, E3 and E4, B falls from 9.4 to 7.5 % (in these three).
+- It looked for a leak of the truth and found none. The commit times agree: the plan is older than every result on real spectra.
+- With 1 of 40 other random seeds of the bootstrap, the range of D minus B contains zero. D is better than B in 10 of 11 experiments.
+- It did not run `make_all.sh full` and `make_all.sh checks`, and it did not check NUTS itself.
+
+What it found, and what happened then. Claude checked every point first; all were right.
+1. The README did not show some of the planned results: the main set alone, the samples without GABA, the same weight for every experiment. Now it does.
+2. The README said that all bottles of E5 have the same content. Wrong: the glutamine goes from 0 to 7.1 mM. Estimate / truth is 0.95 in the bottle without
+   glutamine and 1.77 in the one with the most (8 bottles, r = 0.73, p = 0.04; by ranks 0.45, p = 0.26). The gain of 1.31 depends on the fit: 1.31 (knots 0.24 ppm),
+   1.00 (no small shifts), 0.89 (knots 0.8 ppm). E5 gives 9 of the 16 hits of B and 12 of the 22 misses of D.
+3. "About five times as wide" holds for all 11 experiments. In the main set it is 3.5 times, without E5 3.3 times.
+4. **A yardstick was missing.** An interval that never looks at the spectrum (the middle 90 % of the true ratios in the other experiments) contains the truth
+   in 88 % (80 to 97), width 0.85, score 1.05. Score minus this one: B +1.57 (+0.64 to +2.65), D -0.12 (-0.72 to +0.79), E -0.17 (-0.77 to +0.70),
+   F +0.05 (-0.42 to +0.49), G -0.12 (-0.49 to +0.13). So with all 11 experiments no repair is certainly better than not looking at all. In the main set D is
+   better: -0.61 (-1.24 to -0.23), and without E5 too: -0.55 (-0.92 to -0.31). New script: `rivals.py`.
+5. A rival for the wide intervals was missing: B divided by the typical gain of the other experiments, with no extra width. It contains the truth in 53 %
+   (26 to 75). So a correction alone is not enough. Also in `rivals.py`.
+   Do the two rivals peek? No: nonsense in the place of the truth of the tested experiment changes nothing in its intervals (one-time test).
+6. The analysis without E5 had no script. Now it is in `repair.py` and `score_all.py`, marked as added after the result: B 5.4 % (1 to 11), D 89.1 % (77 to 97), score
+   minus B -2.36 (-3.70 to -1.30).
+7. The spectra come from two versions of the sequence, WIP (E1 to E5) and CMRR (E7 to E16), with TR 2 or 3 s. The README did not say it. Median gain
+   (estimate / truth, median in each experiment, geometric mean over experiments): WIP is 1.51 times CMRR (p = 0.015 when the names are shuffled in all 330 ways),
+   without E5 1.27 times (p = 0.07). No method uses it.
+8. The README did not say that we use another export than the paper for E1 to E4, and that the check of the gains uses the paper's.
+9. The 95 % ranges are a bit too narrow. Its simulation: 88 to 90 % instead of 95 %. Our own test: 91 %. The README now says so.
+10. The sentence in this log about E10 and E11 was too strong. Corrected above ("Is this too good?", point 2).
+11. `explore_errors.py` tested wrong labels, although the plan had this number already. Taken out. In its place: if the line of each experiment is taken away (with the help of
+    the truth), the same error bars of B contain the truth in 84 %.
+12. STATUS.md was out of date, and Debian and Ubuntu need the package python3.12-venv. Both are done. There is no licence file: that is a decision of the student.

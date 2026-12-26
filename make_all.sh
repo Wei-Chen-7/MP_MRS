@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # From a fresh clone to every figure.
 #   bash make_all.sh           figures from the tables in results/, download included (about 2 minutes)
-#   bash make_all.sh full      first compute every table again from the spectra (about 2 hours on 4 cores)
+#   bash make_all.sh full      first compute every table again from the spectra (about 2.5 hours on 4 cores)
 #   bash make_all.sh checks    run every check (about 4 hours on 4 cores)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -34,6 +34,7 @@ checks)
 esac
 
 python score_all.py                         # coverage, width, score -> results/
+python rivals.py                            # two simple rivals of the repairs (added after the results)
 python explore_errors.py                    # what the errors look like (slope and offset), no method uses it
 python stress.py                            # the stress set (fits it if its tables are not there)
 for figure in fig_literature fig_noise fig_e3 fig_coverage fig_why fig_repair fig_stress; do python $figure.py; done
