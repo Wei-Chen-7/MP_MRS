@@ -7,7 +7,7 @@
 
 两瓶溶液，NAA 都是 15 mM，NAA 的增益都是 1。
 
-| | GABA 的浓度 $c$ | GABA 的增益 $g$ | 谱里看到的 $a=c\,g$ | $a_\mathrm{GABA}/a_\mathrm{NAA}$ |
+| | GABA 的浓度 $c$ | GABA 的增益 $g$ | 谱里看到的 $a=c\cdot g$ | $a_\mathrm{GABA}/a_\mathrm{NAA}$ |
 |---|---|---|---|---|
 | 第一瓶 | 5 mM | 0.8 | 4 | 0.267 |
 | 第二瓶 | 4 mM | 1.0 | 4 | 0.267 |

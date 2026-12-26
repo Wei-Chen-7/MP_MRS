@@ -178,5 +178,8 @@ Merged into main on 2026-12-26, 07:56 UTC (pull request 3). Nothing above this l
 - 2026-12-26: `check_after.py` failed in one of its ten spectra (E10/GEL02, 6.1 % of the width instead of less than 5 %). Now both ways get
   longer chains (2000 effective draws, at most 16000 draws per chain), and there is a second comparison without the noise of the draws.
   The limit is the same, and the check still fails in this spectrum. LOG.md says why, and why the gain may wait all the same.
-- 2026-12-26: `check_worst.py` was added. It samples the NUTS runs with the most divergences again.
+- 2026-12-26: `check_worst.py` was added. It samples the NUTS runs with the most divergences again. Its first run failed (one of ten moved by
+  5.4 % of the width, limit 5 %) because of too few draws. Now it takes 8000 effective draws, with the same limit, and passes.
 - 2026-12-26: `parallel.py` stops with an error if a process dies (before, it waited for ever).
+- 2026-12-26, after the stress set was opened: `fig_stress.py` was added, and `explore_errors.py` now also asks how much wrong labels could
+  change the result of B. No method uses them.
