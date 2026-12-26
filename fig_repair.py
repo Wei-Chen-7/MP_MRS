@@ -41,7 +41,8 @@ for ax, name, title, factor in zip(axes, ("coverage", "width", "score"), titles,
         value, low, high = [factor * float(r[name + end]) for end in ("", "_low", "_high")]
         if name == "coverage":
             dots = np.array([share for m, share in single if m == method])
-            ax.scatter(dots, k + rng.uniform(-0.12, 0.12, dots.size), s=16, color=TINT if color == BLUE else "#c4c4c4", lw=0, zorder=1)
+            # Below the line, so that no number covers them. Moved up and down by chance, or equal ones hide each other.
+            ax.scatter(dots, k + rng.uniform(0.17, 0.38, dots.size), s=16, color=TINT if color == BLUE else "#c4c4c4", lw=0, zorder=1)
         ax.plot([low, high], [k, k], color=color, lw=2, zorder=2, solid_capstyle="round")
         ax.scatter(value, k, s=70, color=color, edgecolor="white", lw=1.5, zorder=3)
         ax.annotate(f"{value:.0f} %" if name == "coverage" else f"{value:.2f}", (value, k), xytext=(0, 8), textcoords="offset points",

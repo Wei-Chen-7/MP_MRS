@@ -1,30 +1,33 @@
 """Stage 3, check: may the gain wait until after the fit?
 
 Written by Claude. The proof is an [ME] part: exercises/ex4_gain.py.
-Run: python check_after.py   (about an hour, most of it for one spectrum) -> results/check_after.csv
+Run: python check_after.py   (about an hour) -> results/check_after.csv
 Way 1, after the fit: take the NUTS draws of rho = a_GABA / a_NAA and divide them by draws of the gain.
 Way 2, full run: R and ln(gain) are parameters of the sampler, a_GABA = R gain a_NAA.
 Both use ln(gain) ~ Normal(ln 0.8, 0.2^2), just for this test. They must give the same interval.
-Both get longer chains until they have 1000 effective draws. (With shorter chains the check failed in
-E10/GEL02, a spectrum with two valleys: 400 effective draws are too few to see a difference of 5 %.)
+
+One of the ten spectra, E10/GEL02, has two valleys. The small one holds about 4 % of the draws, so
+the 5 % point sits at the edge between them, and it jumps from run to run, whatever the way. So there is a second
+comparison without this noise: the draws of rho from way 2 itself, divided by new draws of the gain.
 """
 import csv
 
 from parallel import run_and_save
 
-import jax
 import jax.numpy as jnp
 import numpy as np
 import numpyro
 import numpyro.distributions as dist
-from numpyro.diagnostics import effective_sample_size, gelman_rubin
 from numpyro.infer import MCMC, NUTS
 
 import mrs_model as m
-from fit_nuts import sample
+from fit_nuts import careful_sample, draw_until_enough
 
 MU, SPREAD = np.log(0.8), 0.2
-HEADER = "series sample rhat effective rhat_full effective_full after5 after50 after95 full5 full50 full95".split()
+ENOUGH = 2000  # effective draws, more than usual, because we compare two runs
+POINTS = (5, 50, 95)
+HEADER = "series sample effective rhat_full effective_full".split()
+HEADER += [f"{way}{k}" for way in ("after", "full", "same_rho") for k in POINTS]
 
 
 def full_posterior(d, centre, shape, noise):
@@ -32,8 +35,9 @@ def full_posterior(d, centre, shape, noise):
     z = numpyro.sample("z", dist.ImproperUniform(dist.constraints.real_vector, (), (m.N + 1,)))
     log_gain = numpyro.sample("log_gain", dist.Normal(MU, SPREAD))
     x = centre + shape @ z[:-1]
-    R = numpyro.deterministic("R", x[1] / (centre[0] * jnp.exp(MU)))  # here x[1] is only R in other units
+    R = x[1] / (centre[0] * jnp.exp(MU))  # here x[1] is only R in other units
     x = x.at[1].set(R * jnp.exp(log_gain) * x[0])  # a_GABA = R gain a_NAA
+    numpyro.deterministic("R and rho", jnp.stack([R, x[1] / x[0]]))
     # Way 1 has a flat prior for a_GABA. One step dR is a step gain a_NAA dR of a_GABA.
     numpyro.factor("flat in a_GABA", log_gain + jnp.log(jnp.abs(x[0])))
     data, limits = jnp.split(m.residuals(x, d), [4 * d["ppm"].size])
@@ -43,35 +47,25 @@ def full_posterior(d, centre, shape, noise):
     numpyro.factor("soft limits", -0.5 * jnp.sum(limits**2))
 
 
-def full_run(d, x, seed, draws):
-    """Draws of R with the shape (chain, draw)."""
-    noise = m.noise_from_misfit(x, d)
-    mcmc = MCMC(NUTS(full_posterior, dense_mass=True), num_warmup=1000, num_samples=draws, num_chains=4,
-                chain_method="vectorized", progress_bar=False)
-    mcmc.run(jax.random.PRNGKey(seed), d, x, np.linalg.cholesky(m.covariance(x, d, noise)), noise)
-    return np.asarray(mcmc.get_samples(group_by_chain=True)["R"])
-
-
-def long_enough(chains):
-    """Longer and longer chains, until they agree and have 1000 effective draws.
-    Returns the draws, R-hat, and the number of effective draws."""
-    for draws in (2000, 8000, 32000):
-        values = chains(draws)
-        rhat, effective = float(gelman_rubin(values)), float(effective_sample_size(values))
-        if rhat < 1.01 and effective > 1000:
-            break
-    return values, rhat, effective
-
-
 def one(job):
     seed, fit = job
     d = m.prepare(*m.load(fit["series"], fit["sample"]))
     x = np.array([float(fit[f"x{i}"]) for i in range(m.N)])
-    rho, *health = long_enough(lambda draws: sample(d, x, seed, draws)[0])
-    after = rho.ravel() / np.exp(np.random.default_rng(seed).normal(MU, SPREAD, rho.size))
-    full, *health_full = long_enough(lambda draws: full_run(d, x, seed, draws))
-    return [fit["series"], fit["sample"], *health, *health_full,
-            *map(float, np.percentile(after, [5, 50, 95])), *map(float, np.percentile(full, [5, 50, 95]))]
+    rng = np.random.default_rng(seed)
+    gains = lambda n: np.exp(rng.normal(MU, SPREAD, n))
+
+    rho, numbers = careful_sample(d, x, seed, ENOUGH)  # way 1
+    after = rho.ravel() / gains(rho.size)
+
+    noise = m.noise_from_misfit(x, d)  # way 2
+    mcmc = MCMC(NUTS(full_posterior, dense_mass=True), num_warmup=1000, num_samples=1000, num_chains=4,
+                chain_method="vectorized", progress_bar=False, jit_model_args=True)
+    both, (rhat, effective, *_) = draw_until_enough(
+        mcmc, "R and rho", seed, d, x, np.linalg.cholesky(m.covariance(x, d, noise)), noise, enough=ENOUGH)
+    full, own_rho = both[..., 0], both[..., 1]
+    same_rho = own_rho.ravel() / gains(own_rho.size)
+    return [fit["series"], fit["sample"], numbers[3], rhat, effective,
+            *(float(v) for R in (after, full, same_rho) for v in np.percentile(R, POINTS))]
 
 
 if __name__ == "__main__":
@@ -81,13 +75,16 @@ if __name__ == "__main__":
     run_and_save(one, [(k, fits[k]) for k in range(7, 159, 16)], "results/check_after.csv", HEADER)
     with open("results/check_after.csv") as file:
         rows = [[*r.values()] for r in csv.DictReader(file)]
-    passed = True
-    print("series   effective draws   after the fit: 5, 50, 95 %      full run: 5, 50, 95 %       largest difference / width")
+    passed, second = True, 0
+    print("series   effective draws   after the fit: 5, 50, 95 %      full run: 5, 50, 95 %       largest difference / width"
+          "\n                                                                                       normal, same draws of rho")
     for series, _, *numbers in rows:
-        rhat, effective, rhat_full, effective_full, *six = map(float, numbers)
-        after, full = np.array(six[:3]), np.array(six[3:])
-        off = np.abs(after - full).max() / (full[2] - full[0])
-        passed &= off < 0.05 and max(rhat, rhat_full) < 1.01
+        effective, rhat, effective_full, *nine = map(float, numbers)
+        after, full, same_rho = np.reshape(nine, (3, 3))
+        off, off_same = (np.abs(R - full).max() / (full[2] - full[0]) for R in (after, same_rho))
+        passed &= off < 0.05 and rhat < 1.01
+        second = max(second, off_same)
         print(f"{series:8s} {effective:6.0f} {effective_full:6.0f}   " + "  ".join(f"{v:7.3f}" for v in after) + "      "
-              + "  ".join(f"{v:7.3f}" for v in full) + f"      {off:.3f}")
+              + "  ".join(f"{v:7.3f}" for v in full) + f"      {off:.3f}   {off_same:.3f}")
     print("check", "passed" if passed else "FAILED", "(differences below 5 % of the width)")
+    print(f"with the same draws of rho on both sides the largest difference is {100 * second:.1f} % of the width")

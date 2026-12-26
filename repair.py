@@ -1,6 +1,6 @@
 """Stage 3 and 4: the repaired estimates, methods D, E and the inner part of G (PREREG.md, section 6).
 
-Written by Claude. Run: python repair.py   (about 4 minutes) -> results/repaired.csv
+Written by Claude. Run: python repair.py   (about 7 minutes) -> results/repaired.csv
 Leave one experiment out, learn the gain from all others, and repair the one that was left out.
 For method G we also leave out two at a time: see method_g in intervals.py.
 """
@@ -60,4 +60,4 @@ if __name__ == "__main__":
         writer.writerows([[f"{v:.5g}" if isinstance(v, float) else v for v in row] for row in rows])
     learned = {(r[0], r[1], r[2]): r[-2:] for r in rows}
     print(f"{len(jobs)} times learned -> results/repaired.csv, largest R-hat {max(r for r, _ in learned.values()):.4f}, "
-          f"divergences in {sum(d > 0 for _, d in learned.values())} of {len(learned)}, at most {max(d for _, d in learned.values())} of 4000 steps")
+          f"divergences in {sum(d > 0 for _, d in learned.values())} of {len(learned)}, at most {max(d for _, d in learned.values())} of 16000 steps")

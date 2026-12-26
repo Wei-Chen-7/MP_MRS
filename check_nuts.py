@@ -1,6 +1,6 @@
 """Stage 3, check: does NUTS work on simulated spectra?
 
-Written by Claude. Run: python check_nuts.py [number of spectra]   (200 take about 30 minutes)
+Written by Claude. Run: python check_nuts.py [number of spectra]   (200 take about 70 minutes)
 The same simulated spectra as in check_simulated.py. The check passes if R-hat is below 1.01 for every
 spectrum, and if the 90 % interval contains the truth in 86 to 94 % of them.
 """

@@ -37,8 +37,8 @@ def gain_model(rho, s, R, group, experiments, use, with_offset, prior):
 
 @jax.jit  # compiled once per process, which takes longer than one run
 def sample(key, *data):
-    """Four chains with 1000 draws each, after 1000 steps of warm-up."""
-    mcmc = MCMC(NUTS(gain_model, target_accept_prob=0.95), num_warmup=1000, num_samples=1000, num_chains=4,
+    """Four chains with 4000 draws each, after 1000 steps of warm-up."""
+    mcmc = MCMC(NUTS(gain_model, target_accept_prob=0.95), num_warmup=1000, num_samples=4000, num_chains=4,
                 chain_method="vectorized", progress_bar=False)
     mcmc.run(key, *data, extra_fields=("diverging",))
     return mcmc.get_samples(group_by_chain=True), mcmc.get_extra_fields()["diverging"].sum()

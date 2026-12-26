@@ -171,3 +171,11 @@ Merged into main on 2026-12-26, 07:56 UTC (pull request 3). Nothing above this l
   `fit_nuts.py` stopped with an error at the 37th spectrum, the first one with another number of data points (NumPyro
   can't use an old sampler for data of a new size). Now each size has its own sampler. Model, seeds and settings
   are the same. `gains.py` and `repair.py` now also write down the divergences of the sampler. No method changed.
+- 2026-12-26, after the result of C to G: longer chains in two places. `fit_nuts.py` now asks for at least 400 effective draws, not only for
+  R-hat below 1.01 (both are the advice of https://arxiv.org/abs/1903.08008, Section 2). That changed 3 of 159 spectra, the others are
+  exactly the same. `gains.py` takes 4000 instead of 1000 draws per chain, because the width of D jumped by 4 % from one random seed
+  to the next. Models, priors and all other settings are the same. LOG.md shows the results before and after.
+- 2026-12-26: `check_after.py` failed in one of its ten spectra at the first run (E10/GEL02, 6.1 % of the width instead of less than 5 %). Now
+  both ways get at least 2000 effective draws, and there is a second comparison without the noise of the draws. The limit is the same.
+- 2026-12-26: `check_worst.py` was added. It samples the NUTS runs with the most divergences again.
+- 2026-12-26: `parallel.py` stops with an error if a process dies (before, it waited for ever).
