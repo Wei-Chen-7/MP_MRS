@@ -28,16 +28,17 @@ if __name__ == "__main__":
     rng = np.random.default_rng(0)
     t = 0.0005 * np.arange(2048)
     b = m.simulated_signals()[1][1, :, :2048]  # the ON signals
-    a, T2, df, phi = rng.uniform(0.2, 2, 6), rng.uniform(0.05, 0.3, 6), 1.7, 0.4
+    a, T2, df, phi = rng.uniform(0.2, 2, 6), rng.uniform(0.1, 0.2, 6), 1.7, 0.4
     try:
         mine = my_signal(a, T2, df, phi, b, t)
     except NotImplementedError:
         sys.exit("my_signal() is still empty: your turn")
-    # The same signal from the function that the project uses. It works with widths, and
-    # it knows that the simulated lines are already 1 Hz wide.
+    # The same signal from the function that the project uses. It works with widths, it knows
+    # that the simulated lines are already 1 Hz wide, and arctanh undoes its hard limit.
     width = 1 + 1 / (np.pi * T2)
-    x = np.zeros(21)
-    x[m.AMP], x[m.WIDTH], x[m.RATIO] = a, np.log(width[0]), np.log(width[1:] / width[0])
+    x = np.zeros(m.N)
+    x[m.GAUSS] = -20  # no Gaussian part: its width is e^-20 Hz
+    x[m.AMP], x[m.WIDTH], x[m.RATIO] = a, np.log(width[0]), np.arctanh(np.log(width[1:] / width[0]))
     x[m.SHIFT], x[m.PHASE] = df, phi
     reference = np.asarray(m.signal(x, np.array([b, b]), t))[1]
     assert mine.shape == t.shape, f"s(t) should have {t.size} points, yours has the shape {mine.shape}"

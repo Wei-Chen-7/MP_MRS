@@ -123,3 +123,73 @@ Open: the student decides whether we use 1000.
   Cause: only the best of nine first guesses was followed. Now the three best ones are.
 - Figure: `python fig_e3.py`, one E3 sample (5 mM GABA, 15 mM NAA). Misfit / noise = 1.56.
 - Not done: the student's own J-coupling simulation of GABA ("if there is time").
+
+### Stage 2: the fit, repaired before any coverage was computed
+
+- Test on all 159 spectra (main and extra set, no truth used): are nine starting points better than the
+  three best ones? Yes: in 13 spectra the nine found a lower valley, and R moved by up to 34 error bars.
+- What the wrong valleys looked like: GABA sat up to 8 Hz beside its place, or was 4 to 6 times wider than
+  NAA. Then it repaired the misfit of other signals and was no longer GABA.
+- Cause: the misfit is about 1.5 times bigger than the noise of the empty part. In units of that noise the
+  soft limits looked too weak.
+- Changes: (1) the misfit counts in units of its own size, (2) hard limits: a signal sits at most 4 Hz
+  beside its place, and its width is within a factor 2.7 of NAA. In the strong creatine lines the largest
+  values were 3.1 Hz and a factor 2.0. (3) All nine starts are followed: three widths times three places of GABA.
+- Then E10 still looked wrong: a large negative amount of GABA in all five spectra (impossible), GABA at
+  the hard limit, misfit / noise 5 to 7. The plot shows why: the creatine lines are narrower at the foot than a
+  Lorentzian line, and creatine is about five times bigger than NAA there.
+- Change (4): one more parameter, a Gaussian part of the line shape that all signals share. Misfit / noise in
+  E10 falls to 2.4 to 3.2, and its GABA is no longer strongly negative. Where the lines are Lorentzian,
+  nothing changes. All 159 spectra: misfit / noise (median) 1.55 -> 1.48.
+- Test with 12 other starting points: a lower valley in 1 of 159 spectra (in E10).
+- Then check (a) stopped: in one of the 1000 simulated spectra the Fisher matrix had no inverse. Cause: in
+  one real spectrum of E11 the Gaussian part did all the work, and the Lorentzian width of NAA ran to
+  e^-72 Hz. Nothing held it back. NUTS would have got lost there too.
+- Change (5): ln(width of NAA / 1 Hz) gets the same weak soft limit as the Gaussian part (sd 1). Now that
+  width is 0.2 Hz, with the same misfit / noise (1.37). In all 159 spectra the widths of both parts
+  lie between 0.1 and 6 Hz. The fit is frozen now.
+- Not blind any more: these tests printed about 50 estimates beside the names of the samples, and some
+  names contain the GABA content. PREREG.md says so. From here on no estimate is printed beside a name.
+- `python fit_all.py`: 159 spectra in 2.6 minutes.
+- `python check_model.py` with the new model: with almost no noise 0.042 %, with noise a spread of 0.88 to 1.11
+  (error / error bar, 100 simulated spectra). Passed.
+
+### Stage 2: checks before the plan
+
+- Check (a), `python check_simulated.py 1000` (each simulated spectrum copies a real one, R between 0
+  and 0.8; 16 minutes; table in results/check_simulated.csv):
+
+  | the interval that should contain the truth in | 50 % | 80 % | 90 % |
+  |---|---|---|---|
+  | noise from the empty part | 48.9 % | 80.7 % | 88.7 % |
+  | noise from the misfit | 49.0 % | 80.7 % | 88.6 % |
+
+  Sampling error at 90 %: 0.9 points. Allowed: 86 to 94 %. Passed. Mean error of R +0.0005, mean error
+  bar 0.0281. CLAUDE.md asked for 200 spectra. We took 1000, because 200 are not sharp enough (see
+  the table above, "How sharp is check (a)").
+
+- Check (b), `python check_gains.py`, the recipe of the paper (magnitude of OFF, 1.0 to 4.2 ppm, true mixture
+  fixed, one gain per metabolite and series, NAA = 1, loss "soft L1" as in the code of the paper), against
+  its Table 30 (https://arxiv.org/abs/2602.20289v2):
+
+  | | Cr | GABA | Glu |
+  |---|---|---|---|
+  | E3, paper | 1.12 | 0.84 | 1.09 |
+  | E3, ours | 1.14 | 0.84 | 1.08 |
+  | E14, paper | 0.94 | 0.70 | 0.85 |
+  | E14, ours | 0.95 | 0.68 | 0.86 |
+
+  Largest difference 0.02, allowed 0.10: passed. With plain least squares instead of soft L1 the same
+  numbers are 1.19, 0.76, 1.07 and 1.03, 0.60, 0.91.
+- `python coverage.py`: made-up numbers with known answers come out right (coverage 0.902 for 0.900 and 0.589 for
+  0.589). The 95 % range from the bootstrap has the true coverage inside in 91 % of 1000 trials.
+- `python conformal.py`: 4000 simulated data sets with 11 groups. The bars that were too small covered
+  75.4 % instead of 90 %; stretched they cover 96.9 %, inside the bounds of the theorem (90 to 100 %).
+- No peeking (part 1 of check_repair.py, tried on made-up estimates): with nonsense in the place of the
+  true R of the tested experiment, its repaired intervals of D to G change by exactly 0.
+- Added to the plan before the freeze: the difference of each score to the score of B with its own error range, and
+  method D with narrower and wider priors.
+- Changed before the freeze: method G measures the size of an interval by the half width of the 90 %
+  interval, not by the standard deviation of the draws. In a simulation the standard deviation jumped by
+  up to a factor 14 from run to run, the half width by about 2 %.
+- PREREG.md is written. Student asked for a prediction of the coverage of A and B: no answer yet.
