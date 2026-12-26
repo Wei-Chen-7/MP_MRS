@@ -23,7 +23,10 @@ spectrum is. To see this you need the true content, and that is what phantoms ar
 - A better sampler with the same model hardly helps (C: 11 %).
 - An interval that also allows for a gain that changes from experiment to experiment, learned from the other
   experiments (D), contained the truth in **85 %** of the spectra (64 to 97 %).
-- The price: it is **about 5 times as wide**. Its typical width is 0.52, and the typical true value is 0.33.
+- The price: it is **about 5 times as wide** (3.5 times in the main set, see below). Its typical width is 0.52, and the
+  typical true value is 0.33.
+- Is it better than an interval that never looks at the spectrum? With all 11 experiments this is **not certain**. In the eight
+  experiments of the main set it is.
 
 | | method | 90 % interval contains the truth | median width | interval score | score - score of B |
 |---|---|---|---|---|---|
@@ -35,33 +38,95 @@ spectrum is. To see this you need the true content, and that is what phantoms ar
 | F | B, stretched (conformal) | 96 % (84 to 100) | 0.92 | 1.10 | -1.52 (-2.95 to -0.28) |
 | G | E, stretched (conformal) | 94 % (82 to 100) | 0.78 | 0.93 | -1.69 (-3.05 to -0.59) |
 
-In brackets: 95 % ranges from drawing whole experiments. The interval score adds a penalty for every miss to the
-width; lower is better. The methods are explained below.
+In brackets: 95 % ranges from drawing whole experiments. With so few experiments they are still a little too narrow: in a test with
+made-up numbers they contained the truth in 91 % of 1000 trials (`python coverage.py`). The interval score adds a penalty for every
+miss to the width; lower is better. The methods are explained below.
 
-**How sure is this?** That the usual error bars are too small is certain in every analysis that we did. That D is better than B
-is less certain. At 90 % the range of the difference in the score stays below zero only by a hair, without E10 it contains zero, and
-so it does at the other two levels, where the 50 % and 80 % intervals contain the truth in 6 % and 8 % (B), and in 49 % and
-79 % (D). One experiment is the reason: in E5 the gain is far away from all others, and D misses 12 of its 16 spectra.
-Without E5 the better score of D is certain at all three levels (we looked at this after we had seen the result).
+In the words that `PREREG.md` had fixed before: the error bars of A, B and C are **too small** (the whole range lies below 90 %). The repairs D to G
+**work**: their range contains 90 %, and their score is better than the scores of A and B. That does not prove that they are honest,
+because the ranges are wide.
+
+### How sure is this?
+
+| analysis | B contains the truth | D contains the truth | width of D | score of D - score of B |
+|---|---|---|---|---|
+| all 11 experiments (the main analysis) | 11 % (1 to 27) | 85 % (64 to 97) | 0.52 | -1.70 (-3.27 to -0.03) |
+| main set alone, 8 experiments | 5 % (0 to 9) | 90 % (78 to 97) | 0.35 | -2.19 (-3.90 to -1.13) |
+| without E10 | 10 % (1 to 26) | 87 % (61 to 99) | 0.54 | -1.68 (-3.33 to +0.09) |
+| priors of D half as wide | 11 % (1 to 27) | 85 % (64 to 97) | 0.48 | -1.76 (-3.31 to -0.12) |
+| priors of D twice as wide | 11 % (1 to 27) | 87 % (65 to 99) | 0.53 | -1.67 (-3.25 to +0.00) |
+| without E5 | 5 % (1 to 11) | 89 % (77 to 97) | 0.35 | -2.36 (-3.70 to -1.30) |
+
+The first five were planned before, the last one was added after we had seen the result.
+
+- That the usual error bars are too small is certain in all of them, and with all four fits that we tried.
+- That D is better than B is less certain. The range of the difference stays below zero only by a hair, and in two of the planned analyses it
+  just contains zero. At the levels 50 and 80 % it contains zero, too. There the intervals contain the truth in 6 % and 8 % (B), and
+  in 49 % and 79 % (D).
+- One experiment is the reason: E5. Its score is worse with D than with B, in the ten others it is better. In the main set, and without
+  E5, D is clearly better.
+- If every experiment counts the same, no matter how many spectra it has: B 12 % (1 to 28), D 84 % (67 to 96).
+
+### Is the repaired interval useful?
+
+We asked this only after all results were seen (`rivals.py`). Two simple rivals, 90 % intervals:
+
+- **No spectrum.** An interval that never looks at the spectrum: the middle 90 % of the true ratios in the other experiments. It contains the
+  truth in 88 % (80 to 97 %), its width is 0.85 and its score 1.05 (the dashed line in the figure). The usual error bar B is
+  certainly worse than this: score +1.57 (+0.64 to +2.65). For D the difference is -0.12 (-0.72 to +0.79): not certain. In the main set alone it is
+  -0.61 (-1.24 to -0.23): there D is certainly better.
+- **Only correct the gain.** B, divided by the typical gain of the other experiments, with no extra width. It contains the truth in 53 %
+  (26 to 75 %). So a correction alone is not enough.
+
+## The spectra
+
+159 spectra from 11 experiments, all from phantoms with NAA, creatine, GABA, Glu and Gln.
+
+| | what | sequence, repetition time | spectra with GABA (without) | slope | B contains the truth | D contains the truth |
+|---|---|---|---|---|---|---|
+| E1 | solution | WIP, 2 s | 11 (2) | 0.83 | 1 | 11 |
+| E3 | solution | WIP, 2 s | 14 (1) | 0.78 | 0 | 14 |
+| E4 | gel, scanned four times | WIP, 2 s | 28 (4) | 0.69 | 3 | 26 |
+| E7 | solution | CMRR, 3 s | 15 (1) | 0.58 | 0 | 12 |
+| E8 | gel | CMRR, 3 s | 7 (1) | 0.77 | 0 | 7 |
+| E9 | gel, scanned twice | CMRR, 3 s | 15 | 0.67 | 1 | 15 |
+| E11 | gel | CMRR, 3 s | 7 (1) | 0.83 | 0 | 5 |
+| E14 | gel | CMRR, 2 s | 10 (1) | 0.77 | 0 | 8 |
+| E5 | solution, scanned twice | WIP, 2 s | 16 | 1.31 | 9 | 4 |
+| E10 | gel | CMRR, 3 s | 4 (1) | 0.78 | 2 | 3 |
+| E16 | solution | CMRR, 2 s | 18 (2) | 0.61 | 0 | 18 |
+
+Slope: of estimate (B) against truth. It should be 1. "Main set" are the first eight.
+
+- **Two versions of the MEGA-PRESS sequence**: WIP (Siemens) and CMRR (University of Minnesota). No method knows this. It may be one of
+  the reasons why the gain changes.
+- **E5 is special.** All its bottles have the same GABA and the same NAA. Only the glutamine changes, so there is no line, and the slope is estimate /
+  truth. How much GABA we find there depends on the fit: 1.31 with the planned fit, 1.00 without the small shifts, 0.89 with a
+  stiffer baseline. E5 gives 9 of the 16 hits of B and 12 of the 22 misses of D.
+- **E5, E10 and E16 are not in the paper of the data.** It says that E5 and E10 were made "for other projects with additional metabolites"
+  (https://arxiv.org/abs/2602.20289v2, Section 3.3), but the files of the data set name none.
+- **The 14 samples without GABA** are not in the numbers above, as planned. Here the interval should contain 0. The 90 % intervals do this in
+  A 4, B 5, C 8, D 8, E 9, F 14, G 14 of 14. In 6 samples even the upper limit of D lies below zero. The reason is the offset, see the next part.
+- E16 has one more sample, without NAA. It has no ratio and is left out.
 
 ## Why the usual error bars miss
 
 Noise is not the problem. The estimates are off in the same way again and again: in 122 of 145 spectra
-the interval of B lies completely below the truth. Within one experiment, estimate against truth is
-almost a straight line (`python explore_errors.py`), and this line is wrong in two ways:
+the interval of B lies completely below the truth. Within one experiment, estimate against truth is almost a straight line. If we
+take this line away, the same error bars contain the truth in 84 % (`python explore_errors.py`; this uses the truth, so it is no repair).
+The line is wrong in two ways:
 
-- **The gain.** The slope should be 1. It is 0.58 to 0.83 in ten of the experiments. In E5 it is 1.31 (there all bottles have the
-  same content, so this is estimate / truth). This is not only our fit: the paper of the data reports slopes below 1 for all
-  seven of its methods, LCModel included (https://arxiv.org/abs/2602.20289v2, Section 7.2).
+- **The gain.** The slope should be 1. It is 0.58 to 0.83 in ten of the experiments, all but E5. This is not only our fit: the paper of the
+  data reports slopes below 1 for all seven of its methods, LCModel included (https://arxiv.org/abs/2602.20289v2, Section 7.2).
 - **An offset.** Where there is no GABA the estimate should be 0. The lines say -0.16 to -0.01. The big line of
   creatine sits on the same place as GABA. Where our line shape does not match it perfectly, the fit repairs it with
   negative GABA:
 
 ![Fit of three samples without GABA](figures/why.png)
 
-How bad it is depends on the fit. Without the small shifts between the signals, coverage is 43 % instead of
-11 %, although these fits leave more of the spectrum unexplained. In all four fits that we tried
-the error bars are too small.
+How bad it is depends on the fit. We tried four: the planned one, one without the small shifts between the signals, and two with a
+softer and a stiffer baseline. B contains the truth in 11 %, 43 %, 15 % and 12 %. The error bars are too small in all of them. The fit
+without the small shifts is the best one here, although it leaves more of the spectrum unexplained.
 
 ## When something goes wrong: the stress set
 
@@ -91,7 +156,8 @@ saw this only after the result, and no method uses it.
 
 ## Run it
 
-You need Python 3.12, git and 1 GB of free disk space. The two longer runs need 8 GB of memory. Tested on Linux only.
+You need Python 3.12, git and 1 GB of free disk space. On Debian and Ubuntu you also need the package `python3.12-venv`. The two longer
+runs need 8 GB of memory. Tested on Linux only.
 
 ```bash
 git clone https://github.com/Wei-Chen-7/MP_MRS && cd MP_MRS && bash make_all.sh
@@ -102,7 +168,7 @@ every figure from the tables in `results/`. It takes about 2 minutes with a fast
 
 | command | what it does | time on 4 cores |
 |---|---|---|
-| `bash make_all.sh full` | computes every table again from the spectra, then the figures | about 2 hours |
+| `bash make_all.sh full` | computes every table again from the spectra, then the figures | about 2.5 hours |
 | `bash make_all.sh checks` | runs every check | about 4 hours |
 
 ## The checks
@@ -111,7 +177,7 @@ every figure from the tables in `results/`. It takes about 2 minutes with a fast
 |---|---|---|
 | `check_reader.py` | Can we read all files? | yes, all 22 series |
 | `check_model.py` | Does the fit of a simulated spectrum give back what we put in? | yes |
-| `check_gains.py` | Do we get the gains of the paper of the data (its Table 30) for E3 and E14? | yes, within 0.02 |
+| `check_gains.py` | Do we get the gains of the paper of the data (its Table 30) for E3 and E14? | yes, within 0.02, with the recipe and the export of the paper |
 | `check_simulated.py` | Is the usual error bar honest when the model is right? | yes: 89 % of 1000 simulated spectra (B, 90 %) |
 | `coverage.py`, `conformal.py` | Do the statistics give the known answer on made-up numbers? | yes |
 | `check_nuts.py` | Is NUTS honest on simulated spectra? | yes: 88.5 % of 200, R-hat below 1.01 |
@@ -148,7 +214,7 @@ The plan, PREREG.md, was in `main` before we computed any coverage on real spect
 | `fit_all.py`, `fit_nuts.py`, `parallel.py` | fit all spectra on all cores: A and B, then C |
 | `gains.py`, `repair.py`, `conformal.py` | the repairs D to G |
 | `intervals.py`, `coverage.py`, `score_all.py` | from fits to intervals to coverage, width and score |
-| `explore_errors.py` | slope and offset of each experiment (a look after the result, no method uses it) |
+| `rivals.py`, `explore_errors.py` | two simple rivals of the repairs, and what the errors look like (looks after the result, no method uses them) |
 | `stress.py` | the stress set, opened once at the end |
 | `check_*.py` | the checks, see the table above |
 | `fig_*.py` | one script for each figure in `figures/` |
@@ -170,26 +236,32 @@ The plan, PREREG.md, was in `main` before we computed any coverage on real spect
 ## What changed after PREREG.md
 
 The plan came into `main` at 07:56 UTC on 2026-12-26 (pull request 3). Nothing in it was edited after that. The last section
-of `PREREG.md` lists every later change. In short:
+of `PREREG.md` lists every later change of a method, a check or an analysis. In short:
 
 - **Longer chains**, after the first look at the result of C to G. `fit_nuts.py` now also asks for 400 effective draws, and
   `gains.py` takes four times as many draws, because the numbers jumped a little from one random seed to the next. The coverage of
   C, D and E stayed the same, G fell from 97 to 94 %.
 - **Repairs of the code**: `fit_nuts.py` stopped with an error when the number of data points changed, and `parallel.py` waited for ever when
   a process died.
-- **Added after the first result**: `explore_errors.py`, `fig_why.py`, `fig_stress.py` and `check_worst.py`. No method uses them.
+- **Added after the first result**: `explore_errors.py`, `fig_why.py`, `fig_stress.py`, `check_worst.py`, `rivals.py` and the analysis
+  without E5. No method uses them.
 - **Two checks failed at their first run**, and we made them sharper, with the same limits: `check_worst.py` and `check_after.py`.
   `LOG.md` tells the whole story.
 - No model, no prior and no spectrum was changed.
 
+**The fresh-eyes test.** At the end a new Claude agent, which had not seen the work, followed the README from a clean clone and tried to break
+the main claim. The claim held. But it found that the README left out important things: the main set, the samples without GABA, the two sequences,
+what is special in E5, and the comparison with an interval that never looks at the spectrum. They are in now. `LOG.md` has the list.
+
 ## Limits
 
 - **11 experiments.** The unit is the experiment, not the spectrum: in the solution series one bottle was spiked step by step, and
-  some gels were scanned several times. So all ranges are wide. (E10 and E11 follow the same recipe. The data set counts them as
-  different gels. If we leave out both at the same time, every method hits and misses the same spectra as before.)
+  some samples were scanned several times. So all ranges are wide. (E10 and E11 follow the same recipe. The data set counts them as
+  different gels. If they were the same ones after all, the analysis without E10 would be the right one.)
 - **One scanner**: all spectra come from the same Siemens Skyra (3 T).
 - **One fit.** We tested our own fit with two estimates of the noise and one sampler, not LCModel or another
-  common program. Its small shifts and its line shape are part of the result (`figures/why.png`).
+  common program. Its small shifts and its line shape are part of the result (`figures/why.png`). We used the export of the data that the data
+  set recommends. For E1 to E4 the paper used another one.
 - **No correction for relaxation.** The gain of GABA against NAA stays in the estimate, because the data set gives no
   relaxation times. This is one of the things that the usual error bar leaves out.
 - **The labels have errors too**: about +-4 % for GABA in E1 and +-10 % in E2 to E4, not documented for the others. They can't explain

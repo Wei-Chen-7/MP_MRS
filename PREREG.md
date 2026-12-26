@@ -183,3 +183,7 @@ Merged into main on 2026-12-26, 07:56 UTC (pull request 3). Nothing above this l
 - 2026-12-26: `parallel.py` stops with an error if a process dies (before, it waited for ever).
 - 2026-12-26, after the stress set was opened: `fig_stress.py` was added, and `explore_errors.py` now also asks how much wrong labels could
   change the result of B. No method uses them.
+- 2026-12-26, after the stress set, because of the fresh-eyes test (LOG.md): one more analysis in `repair.py` and `score_all.py`, "without E5". New script `rivals.py`: an
+  interval that never looks at the spectrum, and B with only a corrected gain. All results were known when these were added. `fig_repair.py` shows the score of
+  the first one as a dashed line. `explore_errors.py` no longer tests wrong labels (section 9 had planned this; it is in results/coverage.csv), but counts the
+  hits of B when the line of each experiment is taken away. No method, prior or planned number changed: all rows that were in the tables before are the same.

@@ -14,7 +14,7 @@ import numpy as np
 
 from coverage import LEVELS, difference, score, summary
 from intervals import METHODS, add_repaired, read_fits, read_nuts
-from repair import LEFT_OUT, PRIORS
+from repair import LEFT_OUT, PRIORS, WITH_F_AND_G
 
 # One thing changed in the fit, methods A and B only: name -> file with the fits
 CHANGES = {"no small shifts": "fits_no_shifts", "knots 0.24 ppm": "fits_knots_0.24", "knots 0.8 ppm": "fits_knots_0.8"}
@@ -30,7 +30,7 @@ def tables():
             table["draws"] = nuts["draws"]
         if Path("results/repaired.csv").exists():
             add_repaired(table, name)
-            methods = "ABCDE" if name == "main set" else "ABCDEFG"
+            methods = "ABCDEFG" if name in WITH_F_AND_G else "ABCDE"
         yield name, methods, table
     for name, path in CHANGES.items():
         yield name, "AB", read_fits(Path("results") / f"{path}.csv")

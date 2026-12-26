@@ -1,6 +1,6 @@
 """Stage 3 and 4: the repaired estimates, methods D, E and the inner part of G (PREREG.md, section 6).
 
-Written by Claude. Run: python repair.py   (about 7 minutes) -> results/repaired.csv
+Written by Claude. Run: python repair.py   (about 5 minutes) -> results/repaired.csv
 Leave one experiment out, learn the gain from all others, and repair the one that was left out.
 For method G we also leave out two at a time: see method_g in intervals.py.
 """
@@ -16,7 +16,9 @@ from gains import learn, repaired
 from intervals import read_nuts
 from samples import EXTRA, MAIN
 
-LEFT_OUT = {"all 11 experiments": [], "main set": [*EXTRA], "without E10": ["E10"]}  # the three analyses
+LEFT_OUT = {"all 11 experiments": [], "main set": [*EXTRA], "without E10": ["E10"],  # the three analyses of the plan
+            "without E5": ["E5"]}  # added after the result was seen
+WITH_F_AND_G = ["all 11 experiments", "without E10"]
 PRIORS = {"priors half as wide": 0.5, "priors twice as wide": 2.0}  # one thing changed, method D only
 ENDS = [50 * (1 + side * level) for level in LEVELS for side in (-1, 1)]  # 25, 75, 10, 90, 5, 95 %
 
@@ -50,7 +52,7 @@ def one(job):
 if __name__ == "__main__":
     names = {a: [e for e in [*MAIN, *EXTRA] if e not in out] for a, out in LEFT_OUT.items()}
     jobs = [(a, method, [e]) for a in names for method in "DE" for e in names[a]]
-    jobs += [(a, "E", list(pair)) for a in names if a != "main set" for pair in combinations(names[a], 2)]
+    jobs += [(a, "E", list(pair)) for a in WITH_F_AND_G for pair in combinations(names[a], 2)]
     jobs += [(a, "D", [e]) for a in PRIORS for e in [*MAIN, *EXTRA]]
     rows = [row for part in run(one, jobs) for row in part]
     with open("results/repaired.csv", "w", newline="") as file:
