@@ -163,4 +163,7 @@ Asked on 2026-12-26 for the coverage of A and B. They go to LOG.md.
 
 ## Changes after the merge
 
-None so far.
+Merged into main on 2026-12-26, 07:56 UTC (pull request 3). Nothing above this line was edited since then.
+
+- 2026-12-26, after the first coverage of A and B was seen: `explore_errors.py` and `fig_why.py` were added.
+  They show what the errors look like (slope, offset, the creatine line). No method uses them.

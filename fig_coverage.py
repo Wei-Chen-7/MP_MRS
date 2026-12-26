@@ -39,13 +39,14 @@ for method, offset in (("A", -0.8), ("B", 0.8)):
         value, low, high = [factor * np.array([float(r[name + end]) for r in mine]) for end in ("", "_low", "_high")]
         ax.errorbar(level + offset, value, [value - low, high - value], color=colors[method], marker="o", ms=7, lw=2,
                     elinewidth=1.2, label=names[method])
-left.set(xlim=(45, 95), ylim=(0, 100), xlabel="what the interval promises (%)")
+left.set(xlim=(45, 95), ylim=(0, 100))
 left.set_title("How often is the true ratio inside? (%)", loc="left", color=INK, fontsize=11)
-right.set(xlim=(45, 95), ylim=(0, None), xlabel="what the interval promises (%)")
+right.set(xlim=(45, 95), ylim=(0, None))
 right.set_title("Width of the interval (GABA/NAA, median)", loc="left", color=INK, fontsize=11)
 for ax in (left, right):
     clean(ax)
     ax.set_xticks([50, 80, 90])
+    ax.set_xlabel("what the interval promises (%)", color=GRAY)
 left.legend(frameon=False, labelcolor=INK, loc="upper left", fontsize=9)
 fig.savefig("figures/coverage.png", **SAVE)
 
@@ -66,10 +67,12 @@ for ax, e in zip(axes.flat, experiments):
     clean(ax)
 last = axes.flat[-1]
 last.axis("off")
-last.errorbar([0.12], [0.75], [0.08], color=BLUE, marker="o", ms=4, lw=1, transform=last.transAxes)
-last.errorbar([0.12], [0.45], [0.08], color=GRAY, marker="o", ms=4, lw=1, transform=last.transAxes)
-last.text(0.2, 0.75, "90 % interval contains\nthe true ratio", transform=last.transAxes, va="center", color=INK, fontsize=9)
-last.text(0.2, 0.45, "it does not", transform=last.transAxes, va="center", color=INK, fontsize=9)
+for y, color, text in ((0.8, BLUE, "90 % interval contains\nthe true ratio"), (0.55, GRAY, "it does not")):
+    last.errorbar([0.12], [y], [0.08], color=color, marker="o", ms=4, lw=1, transform=last.transAxes)
+    last.text(0.24, y, text, transform=last.transAxes, va="center", color=INK, fontsize=9)
+last.plot([0.04, 0.2], [0.26, 0.38], color=LIGHT, lw=1, transform=last.transAxes)
+last.text(0.24, 0.32, "estimate = truth", transform=last.transAxes, va="center", color=INK, fontsize=9)
+last.text(0.02, 0.08, "Method B: least squares,\nnoise from the misfit", transform=last.transAxes, va="center", color=GRAY, fontsize=9)
 fig.supxlabel("true GABA/NAA", color=GRAY, fontsize=10)
 fig.supylabel("estimated GABA/NAA", color=GRAY, fontsize=10)
 fig.savefig("figures/estimates.png", **SAVE)

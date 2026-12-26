@@ -193,3 +193,37 @@ Open: the student decides whether we use 1000.
   interval, not by the standard deviation of the draws. In a simulation the standard deviation jumped by
   up to a factor 14 from run to run, the half width by about 2 %.
 - PREREG.md is written. Student asked for a prediction of the coverage of A and B: no answer yet.
+
+### Stage 2: the first coverage on real spectra
+
+- PREREG.md and the code of all methods came into main at 07:56 UTC (pull request 3). After that:
+  `python score_all.py`. The student gave no prediction before this run.
+- 145 real spectra with GABA from 11 experiments (in brackets the 95 % range from whole experiments):
+
+  | | 90 % interval contains the truth | median width | interval score |
+  |---|---|---|---|
+  | A, noise from the empty part | 9.0 % (1 to 21) | 0.073 | 2.88 |
+  | B, noise from the misfit | 11.0 % (1 to 27) | 0.110 | 2.62 |
+
+  On simulated spectra the same code gave 88.7 and 88.6 % (check (a)).
+- One thing changed (A / B): main set alone 4.7 / 4.7 %, without E10 8.5 / 9.9 %, no small shifts
+  26 / 43 %, knots every 0.24 ppm 13 / 15 %, every 0.8 ppm 11 / 12 %. If the labels may be 10 % off: 13 / 18 %.
+- In the words of PREREG.md: both error bars are too small, in all six analyses.
+- 14 samples without GABA: the 90 % interval contains 0 in 4 (A) and 5 (B) of them. The estimate is below
+  zero in 11 of 14.
+
+This is so low that we looked for three possible mistakes:
+
+1. Wrong labels? No. In every experiment the estimates lie on a straight line against the labels
+   (`python explore_errors.py`, figures/estimates.png), with a scatter of 0.02 to 0.10.
+2. Wrong size of the simulated GABA signal? No. With the same signals check (b) gives the gains of the paper.
+3. Does our fit add its own error? Yes, a part. The lines do not go through zero: offset -0.01 to -0.16
+   (median -0.055), slope 0.58 to 1.31 (median 0.77). Without the small shifts the median offset is +0.004, but
+   the spectra are fitted worse (misfit / noise 2.29 instead of 1.48). So the better fit has the worse GABA.
+   The coverage is far below 90 % with and without them.
+
+- Where the offset comes from (`python fig_why.py`): two of the 14 samples without GABA have no creatine either
+  (one in E1, one in E16). They give +0.02 and +0.03. The 12 samples with creatine give -0.16 to +0.01, 11 of
+  them below zero. There the fit uses negative GABA to repair the shape of the big creatine line, which sits
+  on the same place.
+- The main analysis stays as it was planned.
