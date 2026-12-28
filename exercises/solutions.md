@@ -66,7 +66,7 @@ $$\frac{\partial \ln L}{\partial p_k}=\frac{1}{\sigma^2}\sum_n \mathrm{Re}\left[
 
 $$\frac{\partial^2 \ln L}{\partial p_j \partial p_k}=\frac{1}{\sigma^2}\sum_n \mathrm{Re}\left[\overline{(d_n-s_n)} \cdot \frac{\partial^2 s_n}{\partial p_j \partial p_k}\right]-\frac{1}{\sigma^2}\sum_n \mathrm{Re}\left[\overline{\frac{\partial s_n}{\partial p_j}} \cdot \frac{\partial s_n}{\partial p_k}\right]$$
 
-**关键在这里。** 第一项里有 $d_n-s_n$，它就是噪声，平均是 0。所以取平均之后，第一项整个消失，只剩第二项：
+**关键在这里。** 第一项里有 $d_n-s_n$。在真的参数那里，它就是噪声，平均是 0。所以取平均之后，第一项整个消失，只剩第二项：
 
 $$F_{jk}=-E\left[\frac{\partial^2 \ln L}{\partial p_j \partial p_k}\right]=\frac{1}{\sigma^2}\sum_n \mathrm{Re}\left[\overline{\frac{\partial s_n}{\partial p_j}} \cdot \frac{\partial s_n}{\partial p_k}\right]$$
 
@@ -171,7 +171,7 @@ $p=0.9$ 时 $K\ge9$。加上正在测的那一个，**一共要 10 个实验**�
 
 - 主集只有 8 个实验，所以 $K=7$，最多加到 $7/8=0.875$。90 % 区间是无穷大。所以 `results/coverage.csv` 里，主集没有 F 和 G。
 - 有一个实验特别糟，会怎样？我们一共 11 个， $K=10$，最多加到 $10/11=0.909$，只比 0.9 多一点点。所以几乎不能丢掉任何一个坏得分。
-  真的数据里就是这样：11 次里有 10 次，放大的倍数都是 14.0，来自 E7 的一条谱。普通的 90 % 区间用 1.645，所以 F 宽了 8.5 倍。
+  真的数据里就是这样：11 次里有 10 次，放大的倍数都是 14.0，来自 E7 的一条谱。普通的 90 % 区间用 1.645，所以 F 的宽度是它的 8.5 倍。
   一个最糟的实验，决定了大家的宽度。
 
 ## 顺便：上次的三个小问题
