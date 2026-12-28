@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-26 (session 1, end of Claude's part)
+Updated: 2026-12-28 (session 1, after the exercises were solved by Claude)
 
 ## Where we are
 - Stages 0 to 4 are done. Of stage 5: README, a run from a fresh clone, everything computed again, the fresh-eyes test.
@@ -13,7 +13,8 @@ Updated: 2026-12-26 (session 1, end of Claude's part)
 - The fresh-eyes test: the main claim held, the README had gaps. They are filled (LOG.md, "The fresh-eyes test").
 
 ## Next step: the student's part
-1. Follow `exercises/reading_order.md`: nine evenings, with the five exercises (all [ME] parts wait there) and the questions.
+1. Read `exercises/solutions.md`: Claude solved the five exercises and explains every step. Then do them again without it, above all exercise 2: "I can
+   derive the Fisher matrix" is the last open line of "Done means". `exercises/reading_order.md` says how to read the rest of the code.
 2. Write the two pages. Then Claude checks every number in them against `results/`.
 3. If there is time: compare the GABA signal of the basis with an own J-coupling simulation (stage 1, optional).
 
@@ -21,11 +22,13 @@ Updated: 2026-12-26 (session 1, end of Claude's part)
 - The repository is public with all files, the working files included (2026-12-26).
 - Claude merges its own pull requests (2026-12-26).
 - Claude runs the whole project first, the [ME] parts come after (2026-12-26).
+- Claude solves the five exercises and then explains them (2026-12-28). For them this replaces the rule "[ME] first" of CLAUDE.md. The two pages stay
+  the student's own.
 
 ## Open questions for the student
 - Which working files stay public at the end: CLAUDE.md, ANSWERS.md, LOG.md?
 - Which licence should the code have? There is none yet, so by default nobody else may use it.
-- The student gave no prediction before the runs, and has not yet answered the questions in `exercises/questions.md`.
+- The student gave no prediction before the runs. The questions in `exercises/questions.md` are open, they are a good test after the explanations.
 
 ## What blocks us
 - Nothing.
