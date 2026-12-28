@@ -1,7 +1,8 @@
 """The model s(t), its least-squares fit and the usual error bar.
 
 Written by Claude. Two parts belong to the student, who has not done them yet: the function
-signal() and the derivation of the Fisher matrix. exercises/ has an empty version of both.
+signal() and the derivation of the Fisher matrix. exercises/ has an empty version of both, and
+solutions by Claude.
 
 Units: time in s, widths and shifts in Hz, amplitudes in units of the tallest point of OFF.
 """

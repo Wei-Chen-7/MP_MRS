@@ -219,7 +219,7 @@ The plan, PREREG.md, was in `main` before we computed any coverage on real spect
 | `check_*.py` | the checks, see the table above |
 | `fig_*.py` | one script for each figure in `figures/` |
 | `results/` | all tables that the scripts write |
-| `exercises/` | the parts that the student does by hand |
+| `exercises/` | the [ME] parts as exercises, and Claude's solutions with explanations |
 
 ## Who wrote what
 
@@ -230,7 +230,8 @@ The plan, PREREG.md, was in `main` before we computed any coverage on real spect
 - **Claude** (an AI model of Anthropic): all other code and figures, `PREREG.md`, `LITERATURE.md`, `LOG.md`,
   `STATUS.md` and this README.
 - `CLAUDE.md` marks some parts [ME]: the student does them first. The student asked Claude to run the whole project
-  first, so the code holds Claude's version of these parts. The table in `exercises/README.md` says which of
+  first, so the code holds Claude's version of these parts. Later the student also asked Claude to solve the exercises and to
+  explain them, so `exercises/solutions.md` with the derivations is Claude's work, too. The table in `exercises/README.md` says which of
   them the student has done since then.
 
 ## What changed after PREREG.md

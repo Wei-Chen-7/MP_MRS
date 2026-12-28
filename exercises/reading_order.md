@@ -4,12 +4,14 @@
 大约九个晚上，每个晚上两小时左右。每晚的做法一样：先做练习，再读代码，最后合上电脑，把“能说出来”那一格
 讲给自己听。讲不出来的地方就问 Claude。
 
+想先听讲解也行：五个练习的答案和推导都在 `solutions.md` 里。看完合上它，再自己做一遍，才算是你的。
+
 | 晚上 | 先做 | 再读 | 能说出来 |
 |---|---|---|---|
 | 1 | `ideas.md` 第 1 到 4 节 | `samples.py`、`mrs_read.py`、`download_data.py` | 数据从哪里来，真值写在哪里 |
 | 2 | 练习 1：自己写 $s(t)$ | `mrs_model.py` 的 `prepare()` 和 `signal()` | 22 个参数各是什么 |
 | 3 | （接着上一晚） | `mrs_model.py` 的 `residuals()` 和 `fit()`，`fig_e3.py` | 基线怎么去掉，为什么要九个起点 |
-| 4 | 练习 2：推导 Fisher 矩阵 | `covariance()`、`ratio()`、`noise_from_misfit()` | 误差棒从哪里来，$R$ 的误差棒怎么算 |
+| 4 | 练习 2：推导 Fisher 矩阵 | `covariance()`、`ratio()`、`noise_from_misfit()` | 误差棒从哪里来， $R$ 的误差棒怎么算 |
 | 5 | 练习 3：覆盖率 | `coverage.py`、`check_simulated.py` | 为什么抽整个实验，不抽单条谱 |
 | 6 | `ideas.md` 第 7 节 | `fit_nuts.py`、`check_nuts.py`、`check_worst.py` | $\hat R$ 和“发散”各说明什么 |
 | 7 | 练习 4：增益 | `gains.py`、`repair.py`、`check_after.py` | 增益从哪里学，为什么可以拟合完再加 |

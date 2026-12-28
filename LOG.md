@@ -443,3 +443,15 @@ After these fixes (pull request 8), again from a clean clone from GitHub:
 - The stress set fitted again, only to test the code: 40 minutes, its tables and its figure have the same bytes. So every table of fits
   (least squares, NUTS, stress set) has been computed twice, with the same result.
 - The five exercises: a right answer passes, a wrong one does not.
+
+## 2026-12-28, session 1, third part
+
+- Decision (student): Claude solves the five exercises directly and explains them. Before that the student had started exercise 1, without an attempt so far.
+- New: `exercises/solutions.py`, `solutions.md` (Chinese), `fig_solutions.py` and `solutions.png`. All of this is Claude's work. The empty exercises stay.
+- `python exercises/solutions.py`: the solutions pass all five tests.
+- The formula of exercise 2 tested in a second way: the mean of the second derivatives of -ln L over 100 noisy signals agrees with F within 1.1 %.
+- 1000 noisy signals, really fitted: 88 % lie inside the 90 % ellipse of the Fisher matrix. By chance: in 20,000 other fits it is 90.0 +- 0.2 % (one-time test).
+- Exercise 3, the question at the end: with honest 90 % bars the counted coverage of 143 independent spectra is 90 +- 2.5 %, of 11 experiments with 13 spectra and a shared
+  error 90 +- 5.2 % (20,000 trials).
+- Exercise 5, on our data: at 90 % the stretch of method F is 14.0 for ten of the eleven tested experiments. It comes from one spectrum of E7, and only one score is
+  larger. When E7 itself is tested it is 11.8, from E16. The usual interval has 1.645.
