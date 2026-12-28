@@ -5,8 +5,8 @@ the whole project first, and the code cannot run without some of these parts. So
 version for the code, and the parts wait here as exercises. Each script has hints and checks your answer.
 
 On 2026-12-28 the student asked Claude to solve the exercises as well and to explain them. So these files are
-**Claude's work**: `solutions.py` (the code), `solutions.md` (every step explained, in Chinese) and `solutions.png` (one
-picture for each exercise, drawn by `fig_solutions.py`). The scripts below are still empty, so that the student can do them later without help.
+**Claude's work**: `solutions.py` (the code), `solutions.md` (every step explained, in Chinese), `solutions.png` (one
+picture for each exercise, drawn by `fig_solutions.py`), and `fisher_by_hand.py` with its picture (the Fisher matrix on three points). The scripts below are still empty, so that the student can do them later without help.
 
 | Exercise | Stage | Claude's version in the code | Done by the student |
 |---|---|---|---|

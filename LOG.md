@@ -455,3 +455,8 @@ After these fixes (pull request 8), again from a clean clone from GitHub:
   error 90 +- 5.2 % (20,000 trials).
 - Exercise 5, on our data: at 90 % the stretch of method F is 14.0 for ten of the eleven tested experiments. It comes from one spectrum of E7, and only one score is
   larger. When E7 itself is tested it is 11.8, from E16. The usual interval has 1.645.
+- The student asked to hear exercise 2 again. New: `exercises/fisher_by_hand.py` with a picture: three points and two unknowns, all by hand. The error bar of the height is 0.100
+  if the background is known and 0.367 if not; the spread of 100,000 fits is 0.100 and 0.368. `solutions.md` now also says why the error bar is 1 / sqrt(F) and where the sqrt(2) comes from.
+- What makes the error bar of GABA large (one-time test with covariance(), all 145 spectra with GABA): it is 1.74 times (median, middle 80 %: 1.30 to 2.09) what it would be if the
+  other 21 numbers were known. Most of this is GABA's own width: if only this width is known, 1.18 times. With only the heights of GABA and creatine unknown it is 1.03 times. So the
+  first version of `solutions.md`, which gave creatine as the example, was corrected.
