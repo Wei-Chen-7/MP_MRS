@@ -460,3 +460,9 @@ After these fixes (pull request 8), again from a clean clone from GitHub:
 - What makes the error bar of GABA large (one-time test with covariance(), all 145 spectra with GABA): it is 1.74 times (median, middle 80 %: 1.30 to 2.09) what it would be if the
   other 21 numbers were known. Most of this is GABA's own width: if only this width is known, 1.18 times. With only the heights of GABA and creatine unknown it is 1.03 times. So the
   first version of `solutions.md`, which gave creatine as the example, was corrected.
+- The student asked to hear exercise 4 as well. New: `exercises/gain_by_hand.py` with a picture: the width of the interval of R by hand (0.082, 0.203, 0.185 for: gain known, gain
+  uncertain, gain uncertain without noise) and from a million draws (0.082, 0.204, 0.187).
+- Method D without the noise of the tested spectrum (one-time test, 145 spectra with GABA, the 11 learned gains computed again and the same as in `results/repaired.csv`): the median
+  width of the 90 % interval is 0.52 as it is, 0.46 with half of the noise, 0.44 without noise, and 0.18 with the noise but with the gain known exactly (set to its median).
+  Relative errors: the noise (error bar of rho, divided by learned gain times true R) is 15 % (median, middle 80 %: 7 to 44 %), the spread of ln(gain) is 0.22 to 0.38, depending on
+  the experiment that is left out. In 32 of the 145 spectra the noise is the larger one.
