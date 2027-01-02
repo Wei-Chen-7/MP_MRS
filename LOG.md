@@ -466,3 +466,13 @@ After these fixes (pull request 8), again from a clean clone from GitHub:
   width of the 90 % interval is 0.52 as it is, 0.46 with half of the noise, 0.44 without noise, and 0.18 with the noise but with the gain known exactly (set to its median).
   Relative errors: the noise (error bar of rho, divided by learned gain times true R) is 15 % (median, middle 80 %: 7 to 44 %), the spread of ln(gain) is 0.22 to 0.38, depending on
   the experiment that is left out. In 32 of the 145 spectra the noise is the larger one.
+
+## 2027-01-02, session 1, fourth part
+
+- The student asked to hear exercise 5 again. New: `exercises/how_many_by_hand.py` with a picture. The new experiment is worse than all of 9 others in 10.0 % of the cases by hand and
+  10.0 % counted (200,000 trials), worse than all but one of 19 others in 10.0 % and 9.9 %. So for 90 % we need 9 other experiments, 19 if the worst one may be ignored, 29 for the two
+  worst. `threshold()` with made-up scores of crazy experiments changes at exactly these numbers (one-time test).
+- Spectra instead of experiments as units (one-time test): in the simulated worlds of `conformal.py` the stretched 90 % interval contains the truth in 87.6 +- 0.4 % instead of
+  97.0 +- 0.2 % (3000 worlds). On our data it is 88 % instead of 96 %.
+- All 6 spectra that F misses at 90 % are in E7 (6 of 15). In the other ten experiments F misses none of 130. E7 has the two largest scores (both 14.0). When it is tested, the others give
+  a stretch of only 11.8. When another experiment is tested, one spectrum of E7 weighs 1/11/15 = 0.006 and the weights reach 10/11 = 0.909: one spectrum can be dropped, not two.

@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-28 (session 1, after the exercises were solved by Claude)
+Updated: 2027-01-02 (session 1, Claude has explained exercises 2, 4 and 5 a second time)
 
 ## Where we are
 - Stages 0 to 4 are done. Of stage 5: README, a run from a fresh clone, everything computed again, the fresh-eyes test.
