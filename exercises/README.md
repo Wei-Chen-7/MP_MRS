@@ -6,8 +6,9 @@ version for the code, and the parts wait here as exercises. Each script has hint
 
 On 2026-12-28 the student asked Claude to solve the exercises as well and to explain them. So these files are
 **Claude's work**: `solutions.py` (the code), `solutions.md` (every step explained, in Chinese), `solutions.png` (one
-picture for each exercise, drawn by `fig_solutions.py`), and two small examples by hand, each with its
-picture: `fisher_by_hand.py` (the Fisher matrix on three points) and `gain_by_hand.py` (how the unknown gain widens R). The scripts below are still empty, so that the student can do them later without help.
+picture for each exercise, drawn by `fig_solutions.py`), and three small examples by hand, each with its
+picture: `fisher_by_hand.py` (the Fisher matrix on three points), `gain_by_hand.py` (how the unknown gain widens R) and
+`how_many_by_hand.py` (how many experiments we need before we may promise 90 %). The scripts below are still empty, so that the student can do them later without help.
 
 | Exercise | Stage | Claude's version in the code | Done by the student |
 |---|---|---|---|
